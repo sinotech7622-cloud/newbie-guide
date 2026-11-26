@@ -1870,6 +1870,29 @@ body.tour-lock .mapframe{z-index:41}
 .trlog{margin:6px 0 0;padding-left:18px;line-height:1.7;font-size:14px}
 .trlog li.ok{color:#7FE0A8}.trlog li.ng{color:#FF8A8F}
 .trlose{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+/* ---- 歡迎回家 ---- */
+.hwwrap{max-width:600px}
+.hwroom{position:relative;height:150px;border:3px solid #120C24;border-radius:6px;overflow:hidden;margin-bottom:10px}
+.hwroom .hwwall{position:absolute;inset:0 0 34% 0;background:repeating-linear-gradient(90deg,#F7D9A8 0 22px,#F2CC92 22px 44px)}
+.hwroom .hwfloor{position:absolute;inset:66% 0 0 0;background:repeating-linear-gradient(90deg,#B07A42 0 30px,#9E6C38 30px 60px)}
+.hwpet{position:absolute;left:34px;bottom:8px;width:96px;height:96px;z-index:1}.hwpet svg{width:100%;height:100%;display:block}
+.hwsay{position:absolute;left:170px;right:12px;top:14px;z-index:7;background:#fff;color:#1B1F3A;border:3px solid #120C24;border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.5}
+.hwsay::before{content:"";position:absolute;left:-18px;top:26px;border:6px solid transparent;border-right:12px solid #120C24}
+.hwchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.hwchip{display:inline-flex;align-items:center;gap:5px;background:#0B1030;border:2px solid #3A4AA8;border-radius:99px;padding:2px 10px 2px 7px;font-size:14px}
+.hwchip b{color:var(--gold);font-weight:700}.hwchip.hi{border-color:#7FE0A8;box-shadow:0 0 8px rgba(127,224,168,.45)}.hwchip.hi b{color:#7FE0A8}
+.hwsec{margin:10px 0 0}.hwsec>h4{margin:0 0 6px;font-size:16px;color:var(--gold)}
+.hwsec>summary{cursor:pointer;font-size:16px;color:var(--gold);font-weight:700;margin-bottom:6px}
+.hwmf{display:inline-block;width:30px;height:30px;flex:none;background:#8FD3F0;border:2px solid #fff;border-radius:4px;vertical-align:middle}.hwmf svg{width:100%;height:100%;display:block}
+.hwmsg{display:flex;gap:8px;align-items:flex-start;margin-bottom:6px}.hwmsg>div{flex:1;background:#1F2A70;border-radius:6px;padding:5px 9px}
+#hwBody .hwmsg p{margin:0;line-height:1.45}.hwmsg small{color:#B9C0F0;margin-left:6px}#hwBody .hwsec{margin:10px 0 0}#hwBody .hwsay{margin:0}#hwBody .hwmore{margin:4px 0 0}
+.hwlink{background:none;border:0;color:#8EC5FF;font:inherit;font-size:14px;padding:2px 0;cursor:pointer}
+.hwwho{display:flex;flex-wrap:wrap;gap:10px}.hwwho span{display:flex;flex-direction:column;align-items:center;font-size:12px;color:#B9C0F0;max-width:56px;text-align:center}.hwwho .hwmf{width:40px;height:40px;margin-bottom:2px}
+.hwev{list-style:none;margin:0;padding:0}.hwev li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;padding:5px 0;border-bottom:1px dashed #3A4AA8;font-size:14px}
+.hwtag{flex:none;font-size:12px;font-weight:700;border-radius:3px;padding:1px 6px;background:#3A4AA8;color:#fff}.hwtag.g{background:#2F7D32}.hwtag.r{background:#A3332F}
+.hwci{display:inline-block;width:18px;height:18px;vertical-align:-3px}.hwci svg{width:100%;height:100%;display:block}
+.hwmore{font-size:13px;color:#B9C0F0;margin:4px 0 0}
+@media (max-width:600px){.hwpet{left:14px;width:80px;height:80px}.hwsay{left:120px;font-size:13px;top:8px}}
 /* ---- 戰鬥特效（pixelfx） ---- */
 .bfx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6;border-radius:4px}
 .bfxh{position:absolute;left:0;top:0;line-height:0}
@@ -2949,7 +2972,7 @@ footer.site p{margin:4px 0}
 
 <footer class="site">
   <p>本站僅就常見問題整理，如有未登錄事宜，請洽部門同仁、公司行政或資訊人員協助。</p>
-  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-11-26T16:14+0800">2026/11/26 16:14</time>。</p>
+  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-11-26T16:45+0800">2026/11/26 16:45</time>。</p>
   <p>Copyright by SINOTECH Engineering Consultants, Ltd. Technology Park &amp; Regional Development Dept.</p>
 </footer>
 
@@ -3545,6 +3568,13 @@ footer.site p{margin:4px 0}
     </div>
     <div class="body" id="trialBody"></div>
     <div class="foot trfoot" id="trialFoot"></div>
+  </div>
+</dialog>
+<dialog id="homeWDlg" aria-labelledby="hwTitle">
+  <div class="window dlg form hwwrap">
+    <div class="head"><div><p class="dept">溫暖的家</p><h3 id="hwTitle">🏠 歡迎回家！</h3><p class="ahint" id="hwSince" style="margin:0"></p></div></div>
+    <div class="body" id="hwBody"></div>
+    <div class="foot" id="hwFoot"><button class="act ghost" type="button" data-hw="barn">去倉庫看看</button><button class="act" type="button" data-hw="ok">知道了</button></div>
   </div>
 </dialog>
 <dialog id="sparDlg" aria-labelledby="sparTitle">
@@ -6443,6 +6473,96 @@ function jobInitCheck(){                                  // 上次的試煉中�
 setTimeout(jobInitCheck,1200);
 
 
+
+/* ================= 回到溫暖的家：「歡迎回家」對話框 ================= */
+const HW_MAX_MSG=3, HW_MAX_WHO=8;
+function hwSince(){                                          // 上次按「知道了」的時間；第一次用時看最近 3 天
+  const t=S.homeSeen?+S.homeSeen:(S.ixSeen?new Date(S.ixSeen).getTime():0);
+  return t&&!isNaN(t)?t:Date.now()-3*864e5;
+}
+function hwCollect(){
+  if(!S.group||!loungeReady()||!LOUNGE.at) return null;
+  const d=loungeData(), me=myCode().toUpperCase(), since=hwSince();
+  const fresh=x=>x&&x.at instanceof Date&&!isNaN(x.at)&&x.at.getTime()>since&&String(x.code||"").toUpperCase()!==me&&!x.pending;
+  const E={visits:[],msgs:[],steals:[],caught:[],gifts:[],tosses:[],rps:[],spars:[],playdates:[]};
+  (d.visits[me]||[]).filter(fresh).forEach(x=>{ E.visits.push(x); if(String(x.msg||"").trim()) E.msgs.push(x); });
+  (d.steals[me]||[]).filter(fresh).forEach(x=>E.steals.push({x,crop:String(x.msg||"").split("|")[1]}));
+  const plots=(S.farm&&Array.isArray(S.farm.plots))?S.farm.plots:[];
+  LOUNGE.rows.filter(r=>r.type==="caught"&&String(r.target||"").toUpperCase()===me).filter(fresh).forEach(x=>{
+    const [i,t]=String(x.msg||"").split("|"), pl=plots[+i]; E.caught.push({x,crop:pl&&String(pl.t)===String(t)?pl.c:""}); });
+  (d.gifts[me]||[]).filter(fresh).forEach(x=>{ const [c,,q]=String(x.msg||"").split("|"); E.gifts.push({x,crop:c,n:Math.max(1,Math.min(5,+q||1))}); });
+  (d.tosses[me]||[]).filter(fresh).forEach(x=>E.tosses.push({x,crop:String(x.msg||"")}));
+  (d.rpss[me]||[]).filter(fresh).forEach(x=>{ const [r,c]=String(x.msg||"").split("|"); if(r==="w"||r==="l") E.rps.push({x,win:r==="w",crop:c}); });
+  ((d.spars||{})[me]||[]).filter(fresh).forEach(x=>{ const n=sparSeedsOf(x.msg); if(n) E.spars.push({x,n}); });
+  ((d.playdates||{})[me]||[]).filter(fresh).forEach(x=>{ const pet=typeof x.pet==="string"?parseJSONish(x.pet):x.pet; E.playdates.push({x,pet}); });
+  const all=[].concat(E.visits,E.steals.map(e=>e.x),E.caught.map(e=>e.x),E.gifts.map(e=>e.x),E.tosses.map(e=>e.x),E.rps.map(e=>e.x),E.spars.map(e=>e.x),E.playdates.map(e=>e.x));
+  if(!all.length) return null;
+  const who=[]; all.slice().sort((a,b)=>b.at-a.at).forEach(x=>{ const c=String(x.code).toUpperCase(); if(!who.some(w=>w.code===c)) who.push({code:c,name:x.name,av:(d.people[c]||{}).av}); });
+  return Object.assign(E,{who,since,people:d.people});
+}
+function hwFace(code,people){ const p=(people||{})[String(code).toUpperCase()]; return `<span class="hwmf" aria-hidden="true">${avatarSVG((p&&p.av)||AV_DEFAULT)}</span>`; }
+function hwCrop(k){ const c=CROPS[k]; return c?`<span class="hwci" aria-hidden="true">${spriteSVG("f_"+k)}</span>${esc(c.name)}`:"菜"; }
+function hwSay(E){
+  const pn=S.pet&&PETS[S.pet.type]?petNameOf(S.pet):"";
+  const L=[];
+  if(E.who.length) L.push(`有 <b>${E.who.length} 個人</b>來過家裡`);
+  if(E.caught.length) L.push(`<b>${E.caught.length} 個想偷菜的</b>都被我趕跑了！`);
+  if(E.steals.length) L.push(`可是有 <b>${E.steals.length} 次</b>菜被偷走了……`);
+  if(E.playdates.length) L.push(`還有 <b>${E.playdates.length} 隻</b>寵物來找我玩`);
+  if(E.gifts.length&&!E.steals.length) L.push("還有人送菜來喔");
+  return `「${pn?"主人！":""}你不在的時候，${L.join("，")||"家裡有點動靜"}${/[！…喔玩]$/.test(L[L.length-1]||"")?"":"！"}」`;
+}
+function homeWelcome(){
+  if(!curPlace||curPlace.id!=="myhome"||restricted()) return;
+  const dlg=$("#homeWDlg"); if(!dlg||dlg.open||document.querySelector("dialog[open]")) return;
+  const E=hwCollect(); if(!E) return;
+  const P=E.people, pv=S.pet&&PETS[S.pet.type]?petView(S.pet):null, pn=pv?petNameOf(pv):"";
+  const giftN=E.gifts.reduce((a,g)=>a+g.n,0), seedN=E.spars.reduce((a,g)=>a+g.n,0);
+  const rpsW=E.rps.filter(r=>r.win).length, rpsL=E.rps.length-rpsW;
+  const chips=[["👣","訪客",E.who.length,"位"],["🧺","偷菜",E.steals.length,"次"],["🛡️",(pn||"寵物")+"擋下",E.caught.length,"人","hi"],["💬","留言",E.msgs.length,"則"],
+    ["🐾","串門子",E.playdates.length,"隻"],["🎁","送菜",giftN,"份","gift"],["🍅","被砸",E.tosses.length,"次"],["✊","猜拳",E.rps.length,"局"],["🥊","分身",seedN?"+"+seedN:0,"種子","seed"]]
+    .filter(c=>c[2]&&c[2]!=="+0");
+  const msgs=E.msgs.slice().sort((a,b)=>b.at-a.at);
+  const guard=[].concat(E.caught.map(c=>({at:c.x.at,html:`<span class="hwtag g">擋下</span>${hwFace(c.x.code,P)}<b>${esc(c.x.name||"有人")}</b> 想偷${c.crop?hwCrop(c.crop):"菜"}，被${esc(pn||"寵物")}抓到了！`})),
+    E.steals.map(c=>({at:c.x.at,html:`<span class="hwtag r">被偷</span>${hwFace(c.x.code,P)}<b>${esc(c.x.name||"有人")}</b> 偷走 1 份${hwCrop(c.crop)}`}))).sort((a,b)=>b.at-a.at);
+  const other=[].concat(E.playdates.map(p=>({at:p.x.at,html:`<span class="hwtag g">串門子</span>${hwFace(p.x.code,P)}<b>${esc(p.x.name||"有人")}</b> 的${esc(petNameOf(p.pet)||"寵物")}來找${esc(pn||"你家寵物")}玩`})),
+    E.gifts.map(g=>({at:g.x.at,html:`<span class="hwtag g">送菜</span>${hwFace(g.x.code,P)}<b>${esc(g.x.name||"有人")}</b> 送你 ${g.n} 份${hwCrop(g.crop)}`})),
+    E.tosses.map(g=>({at:g.x.at,html:`<span class="hwtag r">被砸</span>${hwFace(g.x.code,P)}<b>${esc(g.x.name||"有人")}</b> 朝你家丟了 1 顆${hwCrop(g.crop)}（記得去清理）`})),
+    E.rps.map(g=>({at:g.x.at,html:`<span class="hwtag">猜拳</span>${hwFace(g.x.code,P)}<b>${esc(g.x.name||"有人")}</b> 跟${esc(pn||"寵物")}猜拳${g.win?`贏了，拿走 1 份${hwCrop(g.crop)}`:`輸了，${esc(pn||"寵物")}吃到 1 份${hwCrop(g.crop)}`}`})),
+    E.spars.map(g=>({at:g.x.at,html:`<span class="hwtag g">分身</span>${hwFace(g.x.code,P)}<b>${esc(g.x.name||"有人")}</b> 挑戰你的分身・分身贏了 +${g.n} 種子`}))).sort((a,b)=>b.at-a.at);
+  const sec=(t,body)=>`<section class="hwsec"><h4>${t}</h4>${body}</section>`;
+  const list=L=>`<ul class="hwev">${L.slice(0,12).map(e=>`<li>${e.html}</li>`).join("")}</ul>${L.length>12?`<p class="hwmore">……還有 ${L.length-12} 筆，在倉庫的「互動紀錄」看得到</p>`:""}`;
+  const narrow=innerWidth<600;
+  $("#hwSince").textContent=`上次回家：${fmtShort(new Date(E.since))} 之後`;
+  $("#hwBody").innerHTML=`<div class="hwroom" id="hwRoom"><div class="hwwall"></div><div class="hwfloor"></div>
+      ${pv?`<span class="hwpet" id="hwPet" aria-hidden="true">${petSVG(pv,"adult")}</span>`:`<span class="hwpet" id="hwPet" aria-hidden="true">${avatarSVG(S.av||AV_DEFAULT)}</span>`}
+      <p class="hwsay">${hwSay(E)}</p></div>
+    <div class="hwchips">${chips.map(c=>`<span class="hwchip${c[4]==="hi"?" hi":""}"${c[4]?` data-hwc="${c[4]}"`:""}><span aria-hidden="true">${c[0]}</span>${esc(c[1])} <b>${esc(String(c[2]))}</b> ${c[3]}</span>`).join("")}</div>
+    ${msgs.length?sec("💬 訪客留言",msgs.slice(0,HW_MAX_MSG).map(x=>`<div class="hwmsg">${hwFace(x.code,P)}<div><p><b>${esc(x.name||"訪客")}</b><small>${esc(fmtShort(x.at).split(" ")[0])}</small></p><p>${esc(x.msg)}</p></div></div>`).join("")+`<button class="hwlink" type="button" data-hw="guest">${msgs.length>HW_MAX_MSG?`還有 ${msgs.length-HW_MAX_MSG} 則，`:""}去訪客簿看看 →</button>`):""}
+    ${E.who.length?sec("👣 誰來過",`<div class="hwwho">${E.who.slice(0,HW_MAX_WHO).map(w=>`<span>${hwFace(w.code,P)}${esc(w.name||"訪客")}</span>`).join("")}</div>${E.who.length>HW_MAX_WHO?`<p class="hwmore">……共 ${E.who.length} 位</p>`:""}`):""}
+    ${guard.length?sec(`🛡️ ${esc(pn||"寵物")}看家紀錄`,list(guard)):""}
+    ${other.length?`<details class="hwsec"${narrow?"":" open"}><summary>📦 其他（${other.length}）</summary>${list(other)}</details>`:""}`;
+  dlg.showModal(); Sound.sfx("mail");
+  setTimeout(()=>{ try{ hwFx(E); }catch(e){} },120);
+}
+function hwFx(E){
+  if(!fxOK()) return;
+  const room=$("#hwRoom"), pet=$("#hwPet"); if(!room||!pet) return;
+  const P=bfxPos(room,pet), svg=pet.innerHTML, m=innerWidth<600, act=fxActorOf(svg,40);
+  bfx(room,"exclamation",P.x,P.y-(m?36:44),{k:1,scale:m?1:1.2,actor:act});
+  if(E.caught.length){
+    bfx(room,"shieldBlock",P.x+(m?14:20),P.y,{k:1,scale:m?1.1:1.3,actor:act,delay:500});
+    bfx(room,"cartoonPow",m?100:132,m?44:46,{k:1,scale:m?.36:.44,delay:700,opts:{text:"GOTCHA!"}});
+  }
+  document.querySelectorAll('#hwBody [data-hwc="gift"],#hwBody [data-hwc="seed"]').forEach((c,i)=>fxPlay("collectBurst",{at:c,maxK:2,lift:0}));
+}
+function hwDone(){ S.homeSeen=Date.now(); S.ixSeen=new Date().toISOString(); save(); queueSync(); $("#homeWDlg").close(); }
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-hw]"); if(!b) return;
+  const a=b.dataset.hw; hwDone();
+  if(a==="barn"){ const hb=$("#homeBarn"); if(hb){ hb.innerHTML=barnHTML(); hb.scrollIntoView({behavior:"smooth",block:"start"}); const d=hb.querySelector(".ixlog"); if(d) d.open=true; } }
+  else if(a==="guest"){ const t=document.querySelector('[data-htab="guest"]'); if(t) t.click(); }
+});
 /* ================= 戰鬥特效（神殿試煉、對練場共用；pixelfx） ================= */
 const BFX_ACT=new Map();
 function fxActorOf(svg,n){                                  // 任何 SVG（石像、寵物、同事）轉成特效認得的外形；n＝特效畫面裡的大小
@@ -6480,7 +6600,7 @@ async function bfx(ar,name,x,y,o){
   const M=PFX[name].meta, k=Math.max(1,o.k||bfxK(ar)), org=M.origin;
   const h=document.createElement("div"); h.className="bfxh";
   h.style.left=Math.round(x-org[0]*k)+"px"; h.style.top=Math.round(y-org[1]*k)+"px";
-  if(o.flip){ h.style.transformOrigin=`${org[0]*k}px ${org[1]*k}px`; h.style.transform="scaleX(-1)"; }
+  if(o.flip||o.scale){ h.style.transformOrigin=`${org[0]*k}px ${org[1]*k}px`; h.style.transform=(o.flip?"scaleX(-1) ":"")+(o.scale?`scale(${o.scale})`:""); }
   bfxLayer(ar).appendChild(h);
   const actor=o.actor?await o.actor:null;
   if(o.hide&&o.hideAt!=null) setTimeout(()=>{ if(o.hide) o.hide.style.visibility="hidden"; },o.hideAt);
@@ -9612,10 +9732,10 @@ function openPlace(id,push){
   if(entering){ tryPlaceTreasure(id); tryHiddenFind(id); tryDevFind(id); }
   if(entering&&id==="myhome"&&loungeReady()){
     loadLounge(false).then(()=>{ checkAch();
-      notifyInteractions();
+      try{ homeWelcome(); }catch(e){}
       const hb0=$("#homeBarn"); if(hb0) hb0.innerHTML=barnHTML();
-      if(curPlace&&curPlace.id==="myhome"&&splatCount(myCode(),S.cleanedAt)){ const wall=$("#homeWall"); if(wall){ wall.innerHTML=showroomHTML(); startRoomPet(); startHomePlay(); } const hb=$("#homeBarn"); if(hb) hb.innerHTML=barnHTML(); toast("🧽 牆上有蔬菜漬，按「清理並回收」可以撿回來"); }
-      const n=newVisitCount(); if(n&&curPlace&&curPlace.id==="myhome"){ toast(`🏠 有 ${n} 位新訪客來過你家，去「訪客簿」看看吧`); renderPlace(); } });
+      if(curPlace&&curPlace.id==="myhome"&&splatCount(myCode(),S.cleanedAt)){ const wall=$("#homeWall"); if(wall){ wall.innerHTML=showroomHTML(); startRoomPet(); startHomePlay(); } const hb=$("#homeBarn"); if(hb) hb.innerHTML=barnHTML(); if(!$("#homeWDlg").open) toast("🧽 牆上有蔬菜漬，按「清理並回收」可以撿回來"); }
+      const n=newVisitCount(); if(n&&curPlace&&curPlace.id==="myhome"&&!$("#homeWDlg").open) renderPlace(); });
   }
   if($("#viewPlace").hidden){Sound.sfx("select");Sound.sfx("step");}
   Sound.scene(id);
@@ -9658,7 +9778,7 @@ function loungeCardInner(p,champion){
     </div>
     <p class="lname">${esc(p.name||"新人冒險者")}${me?`<span class="st st-info">你</span>`:""}${crown?`<span class="st st-gold">人氣王獎章</span>`:""}</p>
     ${jobBadgeHTML(p.av)?`<p class="ljob">${jobBadgeHTML(p.av)}${p.av&&jobGroupIs(jobById(p.av.job),p.group)?`<span class="jhome">本家</span>`:""}</p>`:""}
-    <p class="ahint" style="margin:0">${esc(p.group||"—")}・LV ${esc(p.level||"1")}${p.online?`<span class="st st-ok" style="margin-left:6px">上線中</span>`:p.at?`・${esc(fmtShort(p.at))}`:""}</p>
+    <p class="ahint" style="margin:0">${esc(p.group||"—")}・LV ${esc(p.level||"1")}${p.online?`<span class="st st-ok" style="margin-left:6px">上線中</span>`:p.at?`・${p.at.getMonth()+1}/${p.at.getDate()}`:""}</p>
     ${p.msg?`<p class="lmsg">「${esc(p.msg)}」</p>`:""}
     <button class="act ghost like${liked?" liked":""}" type="button" data-like="${esc(p.code)}" ${me||liked?"disabled":""}>♥ ${p.likes}${me?"":liked?"　已按讚":""}</button>
   </article>`;
@@ -11259,7 +11379,7 @@ function loungeRow(p,champion){
       <div style="min-width:0">
         <p class="lname">${crown?"👑 ":""}${esc(p.name||"新人冒險者")}${me?`<span class="st st-info">你</span>`:""}</p>
         ${jobBadgeHTML(p.av)?`<p class="ljob">${jobBadgeHTML(p.av)}</p>`:""}
-        <p class="ahint">${esc(p.group||"—")}・LV ${esc(p.level||"1")}${p.online?`<span class="st st-ok" style="margin-left:6px">上線中</span>`:p.at?`・${esc(fmtShort(p.at))}`:""}</p>
+        <p class="ahint">${esc(p.group||"—")}・LV ${esc(p.level||"1")}${p.online?`<span class="st st-ok" style="margin-left:6px">上線中</span>`:p.at?`・${p.at.getMonth()+1}/${p.at.getDate()}`:""}</p>
         ${p.nocard?`<p class="lmsg nocardnote">還沒逛過交誼廳，名片準備中</p>`:p.msg?`<p class="lmsg">「${esc(p.msg)}」</p>`:""}
       </div>
       <button class="act ghost like${liked?" liked":""}" type="button" data-like="${esc(p.code)}" ${me||liked?"disabled":""} aria-label="幫${esc(p.name||"")}按讚">♥ ${p.likes}</button>

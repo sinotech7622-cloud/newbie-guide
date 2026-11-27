@@ -1914,7 +1914,12 @@ body.tour-lock .mapframe{z-index:41}
 .hwtag{flex:none;font-size:12px;font-weight:700;border-radius:3px;padding:1px 6px;background:#3A4AA8;color:#fff}.hwtag.g{background:#2F7D32}.hwtag.r{background:#A3332F}
 .hwci{display:inline-block;width:18px;height:18px;vertical-align:-3px}.hwci svg{width:100%;height:100%;display:block}
 .hwmore{font-size:13px;color:#B9C0F0;margin:4px 0 0}
-@media (max-width:600px){.hwpet{left:14px;width:80px;height:80px}.hwsay{left:120px;font-size:13px;top:8px}}
+.hwroom .hwpet{bottom:24px}
+.hwcap{position:absolute;left:22px;bottom:5px;width:120px;z-index:6;text-align:center;background:#120C24;color:var(--gold);border:2px solid var(--gold);border-radius:99px;font-size:12px;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hwcap span{margin-right:2px}.hwsay .hwwho2{display:block;font-size:13px;color:#8A5A12}
+.hwroom{height:auto;min-height:150px}#hwBody .hwroom .hwsay{position:relative;left:auto;right:auto;top:auto;margin:14px 12px 14px 170px}
+@media (max-width:600px){#hwBody .hwroom .hwsay{margin:8px 8px 8px 116px}}
+@media (max-width:600px){.hwpet{left:14px;width:80px;height:80px}.hwroom .hwpet{bottom:24px}.hwcap{left:4px;width:104px;font-size:11px}.hwsay{left:120px;font-size:13px;top:8px}}
 /* ---- 戰鬥特效（pixelfx） ---- */
 .bfx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6;border-radius:4px}
 .bfxh{position:absolute;left:0;top:0;line-height:0}
@@ -2994,7 +2999,7 @@ footer.site p{margin:4px 0}
 
 <footer class="site">
   <p>本站僅就常見問題整理，如有未登錄事宜，請洽部門同仁、公司行政或資訊人員協助。</p>
-  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-11-26T17:34+0800">2026/11/26 17:34</time>。</p>
+  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-11-27T13:43+0800">2026/11/27 13:43</time>。</p>
   <p>Copyright by SINOTECH Engineering Consultants, Ltd. Technology Park &amp; Regional Development Dept.</p>
 </footer>
 
@@ -6524,15 +6529,36 @@ function hwCollect(){
 }
 function hwFace(code,people){ const p=(people||{})[String(code).toUpperCase()]; return `<span class="hwmf" aria-hidden="true">${avatarSVG((p&&p.av)||AV_DEFAULT)}</span>`; }
 function hwCrop(k){ const c=CROPS[k]; return c?`<span class="hwci" aria-hidden="true">${spriteSVG("f_"+k)}</span>${esc(c.name)}`:"菜"; }
+const HW_VOICE={dog:"汪！",scruffy:"汪汪！",cat:"喵～",chicken:"咕咕！",sheep:"咩～",horse:"嘶～",rabbit:"噗噗！",guinea:"啾啾！",tiger:"吼～",slime:"噗啾！",snowman:"呼～",caterpillar:"蠕蠕～",grumpy:"哼！",guardian:"咕嚕……"};
+const hwPick=a=>a[Math.floor(Math.random()*a.length)];
 function hwSay(E){
-  const pn=S.pet&&PETS[S.pet.type]?petNameOf(S.pet):"";
-  const L=[];
-  if(E.who.length) L.push(`有 <b>${E.who.length} 個人</b>來過家裡`);
-  if(E.caught.length) L.push(`<b>${E.caught.length} 個想偷菜的</b>都被我趕跑了！`);
-  if(E.steals.length) L.push(`可是有 <b>${E.steals.length} 次</b>菜被偷走了……`);
-  if(E.playdates.length) L.push(`還有 <b>${E.playdates.length} 隻</b>寵物來找我玩`);
-  if(E.gifts.length&&!E.steals.length) L.push("還有人送菜來喔");
-  return `「${pn?"主人！":""}你不在的時候，${L.join("，")||"家裡有點動靜"}${/[！…喔玩]$/.test(L[L.length-1]||"")?"":"！"}」`;
+  const pet=S.pet&&PETS[S.pet.type]?S.pet:null, B=n=>`<b>${n}</b>`;
+  const nC=E.caught.length, nS=E.steals.length, nW=E.who.length, nP=E.playdates.length, nM=E.msgs.length;
+  const nG=E.gifts.reduce((a,g)=>a+g.n,0), nT=E.tosses.length, nR=E.rps.length, nSp=E.spars.reduce((a,g)=>a+g.n,0);
+  if(!pet){                                              // 沒養寵物：角色自己看一眼
+    const L=[];
+    if(nW) L.push(`有 ${B(nW+" 個人")}來過`); if(nS) L.push(`被偷了 ${B(nS+" 次")}菜`); if(nG) L.push(`收到 ${B(nG+" 份")}菜`); if(nM) L.push(`有 ${B(nM+" 則")}留言`);
+    return `「${hwPick(["我不在的時候，","出門一趟回來，","看看家裡……"])}${L.join("，")||"家裡有點動靜"}${hwPick(["！","。","，來看看吧！"])}」`;
+  }
+  const v=HW_VOICE[pet.type]||"";
+  const open=hwPick(["主人！","主人～你回來啦！","你終於回來了！","等你好久了！","歡迎回家！","主人主人！","嘿，主人！"]);
+  const L=[];                                            // 最多講 3 件事，先講看家的成績
+  if(nC) L.push(hwPick([`${B(nC+" 個想偷菜的")}都被我趕跑了！`,`我抓到 ${B(nC+" 個")}偷菜賊！`,`有 ${B(nC+" 個人")}想偷菜，全被我擋下來了！`,`${B(nC+" 個")}小偷被我嚇跑了！`]));
+  if(nS) L.push((nC?hwPick(["可是","不過……"]):"")+hwPick([`有 ${B(nS+" 次")}菜被偷走了……`,`菜被偷了 ${B(nS+" 次")}，對不起……`,`有 ${B(nS+" 次")}沒顧好，菜被偷走了……`]));
+  if(nW&&L.length<3) L.push(hwPick([`有 ${B(nW+" 個人")}來過家裡`,`家裡來了 ${B(nW+" 位")}客人`,`${B(nW+" 個人")}來按過門鈴`,`來玩的人有 ${B(nW+" 位")}`]));
+  if(nM&&L.length<3) L.push(hwPick([`有人留了 ${B(nM+" 則")}話給你喔`,`訪客簿多了 ${B(nM+" 則")}留言`]));
+  if(nP&&L.length<3) L.push(hwPick([`還有 ${B(nP+" 隻")}寵物來找我玩`,`${B(nP+" 個")}寵物朋友來串門子`,`我跟 ${B(nP+" 隻")}寵物玩得好開心`]));
+  if(nG&&L.length<3) L.push(hwPick([`有人送了 ${B(nG+" 份")}菜來喔`,`收到 ${B(nG+" 份")}禮物菜`]));
+  if(nR&&L.length<3) L.push(hwPick([`我跟人猜拳猜了 ${B(nR+" 局")}`,`有人找我猜拳 ${B(nR+" 次")}`]));
+  if(nSp&&L.length<3) L.push(hwPick([`你的分身幫你贏了 ${B(nSp+" 顆")}種子`,`分身打贏了，賺到 ${B(nSp+" 顆")}種子`]));
+  if(nT&&L.length<3) L.push(hwPick([`牆上被丟了 ${B(nT+" 顆")}菜……`,`有人朝家裡丟菜 ${B(nT+" 次")}！`]));
+  const body=L.join("，").replace(/([！…])，/g,"$1");
+  const end=nS>nC?hwPick(["下次我會更認真看家的！","我會再努力的……","可以摸摸頭安慰我嗎？"])
+    :nC?hwPick(["快誇我！","我是看家英雄！","今天的點心可以多一份嗎？","有我在，放心啦！"])
+    :nP?hwPick(["下次也要帶我出去玩喔！","今天好熱鬧！"])
+    :nG?hwPick(["快去倉庫看看！","大家都對你好好喔！"])
+    :hwPick(["我好想你～","要摸摸頭！","今天也乖乖看家了！","陪我玩一下嘛！"]);
+  return `「${v?v+" ":""}${open}你不在的時候，${body||"家裡有點動靜"}${/[！…]$/.test(body)?"":"！"}${end}」`;
 }
 function homeWelcome(){
   if(!curPlace||curPlace.id!=="myhome"||restricted()) return;
@@ -6557,8 +6583,8 @@ function homeWelcome(){
   const narrow=innerWidth<600;
   $("#hwSince").textContent=`上次回家：${fmtShort(new Date(E.since))} 之後`;
   $("#hwBody").innerHTML=`<div class="hwroom" id="hwRoom"><div class="hwwall"></div><div class="hwfloor"></div>
-      ${pv?`<span class="hwpet" id="hwPet" aria-hidden="true">${petSVG(pv,"adult")}</span>`:`<span class="hwpet" id="hwPet" aria-hidden="true">${avatarSVG(S.av||AV_DEFAULT)}</span>`}
-      <p class="hwsay">${hwSay(E)}</p></div>
+      ${pv?`<span class="hwpet" id="hwPet" aria-hidden="true">${petSVG(pv,"adult")}</span><span class="hwcap"><span aria-hidden="true">🎖️</span>隊長・${esc(pn)}</span>`:`<span class="hwpet" id="hwPet" aria-hidden="true">${avatarSVG(S.av||AV_DEFAULT)}</span>`}
+      <p class="hwsay">${pv?`<b class="hwwho2">${esc(pn)}：</b>`:""}${hwSay(E)}</p></div>
     <div class="hwchips">${chips.map(c=>`<span class="hwchip${c[4]==="hi"?" hi":""}"${c[4]?` data-hwc="${c[4]}"`:""}><span aria-hidden="true">${c[0]}</span>${esc(c[1])} <b>${esc(String(c[2]))}</b> ${c[3]}</span>`).join("")}</div>
     ${msgs.length?sec("💬 訪客留言",msgs.slice(0,HW_MAX_MSG).map(x=>`<div class="hwmsg">${hwFace(x.code,P)}<div><p><b>${esc(x.name||"訪客")}</b><small>${esc(fmtShort(x.at).split(" ")[0])}</small></p><p>${esc(x.msg)}</p></div></div>`).join("")+`<button class="hwlink" type="button" data-hw="guest">${msgs.length>HW_MAX_MSG?`還有 ${msgs.length-HW_MAX_MSG} 則，`:""}去訪客簿看看 →</button>`):""}
     ${E.who.length?sec("👣 誰來過",`<div class="hwwho">${E.who.slice(0,HW_MAX_WHO).map(w=>`<span>${hwFace(w.code,P)}${esc(w.name||"訪客")}</span>`).join("")}</div>${E.who.length>HW_MAX_WHO?`<p class="hwmore">……共 ${E.who.length} 位</p>`:""}`):""}

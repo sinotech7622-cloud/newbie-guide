@@ -1894,6 +1894,8 @@ body.tour-lock .mapframe{z-index:41}
 .trlose{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
 /* ---- 歡迎回家 ---- */
 .hwwrap{max-width:600px}
+#rnDlg .dlg{max-width:460px}.rnsay{background:#1F2A70;border-left:4px solid var(--gold);border-radius:4px;padding:6px 10px;margin:0 0 8px;white-space:pre-line}
+.rnlist{margin:4px 0 8px;padding-left:20px;line-height:1.7}.rnlist s{color:#B9C0F0}
 .hwroom{position:relative;height:150px;border:3px solid #120C24;border-radius:6px;overflow:hidden;margin-bottom:10px}
 .hwroom .hwwall{position:absolute;inset:0 0 34% 0;background:repeating-linear-gradient(90deg,#F7D9A8 0 22px,#F2CC92 22px 44px)}
 .hwroom .hwfloor{position:absolute;inset:66% 0 0 0;background:repeating-linear-gradient(90deg,#B07A42 0 30px,#9E6C38 30px 60px)}
@@ -2999,7 +3001,7 @@ footer.site p{margin:4px 0}
 
 <footer class="site">
   <p>本站僅就常見問題整理，如有未登錄事宜，請洽部門同仁、公司行政或資訊人員協助。</p>
-  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-11-27T13:43+0800">2026/11/27 13:43</time>。</p>
+  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-11-27T14:34+0800">2026/11/27 14:34</time>。</p>
   <p>Copyright by SINOTECH Engineering Consultants, Ltd. Technology Park &amp; Regional Development Dept.</p>
 </footer>
 
@@ -3648,9 +3650,27 @@ footer.site p{margin:4px 0}
     <footer><span></span><span class="btns" style="display:flex;gap:8px"><button class="act ghost" type="button" id="pfLater">稍後再說</button><button class="act" type="submit">確認更新</button></span></footer>
   </form>
 </dialog>
+<dialog id="rnDlg" aria-labelledby="rnTitle">
+  <form class="window dlg" id="rnForm">
+    <div class="head"><div><p class="dept">村長的通知</p><h3 id="rnTitle">📋 你的資料已經更正</h3></div></div>
+    <div class="body">
+      <p class="rnsay" id="rnSay" hidden></p>
+      <ul class="rnlist" id="rnList"></ul>
+      <div id="rnEmpBox" hidden>
+        <p class="ahint" style="margin:8px 0 4px">管理者核對時發現<b>員工編號</b>好像不對，請重新填寫完整的員工編號。</p>
+        <label class="elabel" for="rnEmp">員工編號<b class="req">＊必填</b></label>
+        <input id="rnEmp" class="cinput wide" maxlength="12" placeholder="例如：01234" autocomplete="off" inputmode="latin">
+        <p class="ahint" style="margin-top:6px">員工編號只回報給管理者，不會公開。</p>
+      </div>
+      <p class="ahint" id="rnFoot">如果改得不對，請洽管理者。</p>
+      <p class="cerr" id="rnErr" role="alert"></p>
+    </div>
+    <footer><span></span><span class="btns" style="display:flex;gap:8px"><button class="act ghost" type="button" id="rnLater" hidden>稍後再填</button><button class="act" type="submit" id="rnOk">知道了</button></span></footer>
+  </form>
+</dialog>
 <dialog id="riDlg" aria-labelledby="riTitle">
   <form class="window dlg" id="riForm">
-    <div class="head"><div><p class="dept">使用者名冊</p><h3 id="riTitle">補登人員資料</h3></div></div>
+    <div class="head"><div><p class="dept" id="riDept">使用者名冊</p><h3 id="riTitle">補登人員資料</h3></div></div>
     <div class="body">
       <p class="ahint" id="riIntro"></p>
       <label class="elabel" for="riCode">新人代碼<b class="req">＊必填</b></label>
@@ -3661,11 +3681,14 @@ footer.site p{margin:4px 0}
       <select id="riGroup" class="cinput wide"></select>
       <label class="elabel" for="riEmp3" style="margin-top:10px">員工編號末 3 碼</label>
       <input id="riEmp3" class="cinput wide" maxlength="3" placeholder="例如 345" autocomplete="off" inputmode="latin">
+      <label class="chk" style="margin-top:6px"><input type="checkbox" id="riEmpFix"> 員工編號有誤：請他重新填寫完整的員工編號</label>
       <label class="elabel" for="riJoin" style="margin-top:10px">加入日期</label>
       <input id="riJoin" class="cinput wide" type="date">
-      <label class="elabel" for="riNote" style="margin-top:10px">備註</label>
+      <label class="elabel" for="riMsg" style="margin-top:10px">給他的說明<b class="optl">選填・他會看到</b></label>
+      <input id="riMsg" class="cinput wide" maxlength="60" placeholder="例如：名字有錯字，已經幫你改好了" autocomplete="off">
+      <label class="elabel" for="riNote" style="margin-top:10px">管理者備註<b class="optl">他看不到</b></label>
       <input id="riNote" class="cinput wide" maxlength="60" placeholder="例如：補登，原本申請沒送到" autocomplete="off">
-      <p class="ahint" style="margin-top:8px">儲存後，這個人下次開網站時，<b>姓名、組別、加入日期</b>會改成這裡填的（留白的欄位不變），他會看到通知；員工編號末 3 碼和備註只給管理者看。這些資料會放在公開的「後台資料」裡（和交誼廳的名字、組別一樣），<b>不要填完整員工編號或敏感內容</b>。</p>
+      <p class="ahint" style="margin-top:8px">儲存後，這個人下次開網站時會跳出「資料更正通知」：<b>姓名、組別、加入日期</b>自動改成這裡填的（留白的欄位不變），並顯示「給他的說明」；勾了「員工編號有誤」的話，通知裡會請他重新填寫完整員工編號。員工編號末 3 碼和管理者備註只給管理者看。這些資料會放在公開的「後台資料」裡（和交誼廳的名字、組別一樣），<b>不要填完整員工編號或敏感內容</b>。</p>
       <p class="cerr" id="riErr" role="alert"></p>
     </div>
     <footer><span></span><span class="btns" style="display:flex;gap:8px"><button class="act ghost" type="button" data-close>取消</button><button class="act" type="submit" id="riSave">儲存</button></span></footer>
@@ -7625,8 +7648,10 @@ const daysLeft=r=>Math.max(1,Math.ceil(((+r.until||0)-Date.now())/864e5));
 const fmtYMD=t=>{ const d=new Date(t); return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`; };
 function renderProfBar(){
   const bar=$("#profBar"); if(!bar) return;
-  const r=activeProfReq(), on=profNeeds();
-  bar.hidden=!on; if(!on) return;
+  const r=activeProfReq(), on=profNeeds(), fix=!on&&empFixNeeded();
+  bar.hidden=!on&&!fix; bar.querySelector("[data-profopen]").textContent=fix?"立即填寫":"立即更新";
+  if(fix){ $("#pbText").innerHTML=`📝 <b>請重新填寫員工編號</b>：管理者核對時發現你的員工編號好像不對。`; return; }
+  if(!on) return;
   $("#pbText").innerHTML=`📝 <b>請更新真實姓名與員工編號</b>：管理者正在整理名冊，請在 <b>${esc(fmtYMD(+r.until-1))}</b> 前確認（剩 ${daysLeft(r)} 天）。`;
 }
 function openProfDlg(){
@@ -7652,13 +7677,14 @@ $("#pfForm").addEventListener("submit",e=>{
   const name=$("#pfName").value.trim().slice(0,12), emp=$("#pfEmp").value.trim().toUpperCase().replace(/\s/g,"").slice(0,12);
   const err=!name?"請輸入真實姓名":!emp?"請輸入員工編號":!/^[A-Z0-9-]{3,12}$/.test(emp)?"員工編號只能用英文字母、數字或連字號（3–12 碼）":"";
   if(err){ $("#pfErr").textContent=err; Sound.sfx("error"); return; }
+  if(+S.empFix>0){ riAckSend(S.empFix,emp); S.empFix=0; }
   S.name=name; S.emp=emp; S.profAt=Date.now(); S.profAck=Object.assign({},S.profAck||{},{[r.id]:Date.now()}); save();
   logSignup("資料更新");
   sendForm("lounge",{type:"profileok",code:myCode(),name:"",group:S.group||"",level:"",av:"",pet:"",msg:String(r.id),target:""}).catch(()=>{});
   lastPresence=0; loungePresence(true,{card:true}).catch(()=>{}); queueSync(true);
   $("#profDlg").close(); renderHUD(); renderProfBar(); Sound.sfx("achieve"); toast("資料已更新，謝謝你！");
 });
-document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-profopen]")){ e.preventDefault(); openProfDlg(); } });
+document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-profopen]")){ e.preventDefault(); if(!profNeeds()&&empFixNeeded()) openRnDlg(true); else openProfDlg(); } });
 
 /* ---- 新人審核：新註冊的人先送出申請，後台審核通過前和觀光客一樣只能看不能互動 ---- */
 const approvalNeeded=()=>!(CFG&&CFG.approvalOn===false)&&!!formCfg("lounge")&&!!sheetUrl("feed");
@@ -7995,7 +8021,7 @@ async function fetchSheet(k,force){
 const TOURIST_NO_FORM=new Set(["lounge","consult","ivReply","save"]);   // 進度回報照送（組別「觀光客」，後台名冊另外列出）
 function sendForm(k,values){
   if(TOURIST_NO_FORM.has(k)&&touristLocked()) return Promise.reject(new Error("觀光客模式不開放"));
-  if(pendingApproval()&&(k==="consult"||k==="ivReply"||(k==="lounge"&&values&&values.type!=="apply"))) return Promise.reject(new Error("審核通過前不開放"));
+  if(pendingApproval()&&(k==="consult"||k==="ivReply"||(k==="lounge"&&values&&values.type!=="apply"&&values.type!=="rinfook"))) return Promise.reject(new Error("審核通過前不開放"));
   const f=formCfg(k);
   if(!f) return Promise.reject(new Error("尚未設定「"+FORM_KEYS[k].label+"」表單"));
   const body=new URLSearchParams();
@@ -13046,6 +13072,25 @@ $("#qbdDel").addEventListener("click",async()=>{ if(!QB_ED||!QB_ED.id) return; i
 setTimeout(()=>{ try{ DLG_ESC_ASK.qbDlg={running:()=>qbEdDirty(),msg:"還沒儲存，確定要關閉嗎？",ok:"關閉"}; }catch(e){} },0);
 /* ================= 管理者：新人審核 ================= */
 let AP_ROWS=[], AP_BUSY=false, AP_LOCAL={};
+const RI_ACK={};                                           // 對方看過更正通知：{at:哪一次更正, e3:重填員編的末 3 碼, seen}
+function riAckRow(r){
+  if(String(r[1]||"").trim()!=="rinfook") return false;
+  const c=String(r[2]||"").trim().toUpperCase(), [at,e3]=String(r[8]||"").split("|"), seen=parseSheetTs(r[0]);
+  if(c&&+at>0){ const o=RI_ACK[c]; if(!o||+at>o.at||(+at===o.at&&e3)) RI_ACK[c]={at:+at,e3:e3||(o&&+at===o.at?o.e3:""),seen}; }
+  return true;
+}
+function riState(code){                                    // 更正通知的狀態
+  const rec=riRec(code); if(!rec||!(rec.msg||rec.empFix||rec.name||rec.group||+rec.join>0)) return "";
+  const k=RI_ACK[String(code).toUpperCase()], seen=k&&k.at>=+rec.at;
+  if(rec.empFix) return seen&&k.e3?"fixed":"empwait";
+  return seen?"seen":"sent";
+}
+const RI_ST={sent:'<span class="st st-wait">已通知・等他上線</span>',seen:'<span class="st st-ok">他已看到更正</span>',empwait:'<span class="st st-wait">等他重填員編</span>',fixed:'<span class="st st-ok">員編已重填</span>'};
+function apView(x){                                        // 申請資料套上管理者的更正（之後他又重新申請的話，以新申請為準）
+  const rec=riRec(x.code); if(!rec||+rec.at<=(x.at?+x.at:0)) return Object.assign({},x,{fixed:false});
+  const k=RI_ACK[x.code], e3=k&&k.at>=+rec.at&&k.e3?k.e3:"";
+  return Object.assign({},x,{name:rec.name||x.name,group:rec.group||x.group,emp3:e3||rec.emp3||x.emp3,fixed:true,origName:x.name,origGroup:x.group});
+}
 async function loadApprovals(force){
   if(AP_BUSY) return; AP_BUSY=true;
   $("#apInfo").textContent="讀取中…";
@@ -13053,7 +13098,7 @@ async function loadApprovals(force){
   try{ await getFeed(true); }catch(e){}
   try{ rows=(await fetchSheet(sheetUrl("lounge")?"lounge":loungeSheet(),true))||[]; }catch(e){ err="讀不到交誼廳資料，請稍後再試。"; }
   const m={};
-  rows.forEach(r=>{ if(String(r[1]||"").trim()!=="apply") return; const code=String(r[2]||"").trim().toUpperCase(); if(!code) return;
+  rows.forEach(r=>{ if(riAckRow(r)) return; if(String(r[1]||"").trim()!=="apply") return; const code=String(r[2]||"").trim().toUpperCase(); if(!code) return;
     const at=parseSheetTs(r[0]), o=m[code];
     if(!o||(at&&(!o.at||at>=o.at))) m[code]={code,name:String(r[3]||""),group:String(r[4]||""),emp3:String(r[8]||""),at,first:o?o.first:at};
   });
@@ -13070,14 +13115,14 @@ function apStatus(x){
 }
 function renderApprovals(){
   const all=$("#apShowAll").checked;
-  const list=AP_ROWS.map(x=>Object.assign({},x,{st:apStatus(x)})).sort((a,b)=>(a.st==="pending"?0:1)-(b.st==="pending"?0:1)||((b.at||0)-(a.at||0)));
+  const list=AP_ROWS.map(x=>Object.assign(apView(x),{st:apStatus(x)})).sort((a,b)=>(a.st==="pending"?0:1)-(b.st==="pending"?0:1)||((b.at||0)-(a.at||0)));
   const pend=list.filter(x=>x.st==="pending").length, shown=all?list:list.filter(x=>x.st==="pending"||/wait/.test(x.st));
   const c=$("#apTabCount"); if(c){ c.hidden=!pend; c.textContent=pend; }
   $("#apInfo").innerHTML=AP_ERR?`<span class="cerr" style="display:inline">${esc(AP_ERR)}</span>`:`待審核 <b>${pend}</b> 人・共 ${list.length} 筆申請。${approvalNeeded()?"":"<b>目前「新人審核」已關閉</b>（網站設定），新建立的角色不用審核。"}`;
   const ST={pending:'<span class="st st-wait">待審核</span>',ok:'<span class="st st-ok">已通過</span>',no:'<span class="st st-off">未通過</span>',"ok-wait":'<span class="st st-wait">通過・生效中</span>',"no-wait":'<span class="st st-wait">不通過・生效中</span>'};
   $("#apTable").innerHTML=`<thead><tr><th>申請時間</th><th>名字</th><th>組別</th><th>員工編號</th><th>新人代碼</th><th>狀態</th><th><span class="sr">操作</span></th></tr></thead><tbody>${
-    shown.length?shown.map(x=>`<tr><td>${x.at?esc(fmtShort(new Date(x.at))):"—"}</td><td>${esc(x.name||"—")}</td><td>${esc(x.group||"—")}</td><td>${x.emp3?`末 3 碼 <code>${esc(x.emp3)}</code>`:"—"}</td><td><code>${esc(x.code)}</code></td><td>${ST[x.st]||""}</td>
-      <td style="white-space:nowrap">${x.st==="ok"||x.st==="ok-wait"?"":`<button class="mini-btn" type="button" data-apok="${esc(x.code)}">通過</button> `}${x.st==="no"||x.st==="no-wait"?"":`<button class="del" type="button" data-apno="${esc(x.code)}">不通過</button>`}</td></tr>`).join("")
+    shown.length?shown.map(x=>`<tr><td>${x.at?esc(fmtShort(new Date(x.at))):"—"}</td><td>${esc(x.name||"—")}${x.fixed&&x.origName&&x.origName!==x.name?`<span class="ahint rinote">原本：${esc(x.origName)}</span>`:""}</td><td>${esc(x.group||"—")}${x.fixed&&x.origGroup&&x.origGroup!==x.group?`<span class="ahint rinote">原本：${esc(x.origGroup)}</span>`:""}</td><td>${x.emp3?`末 3 碼 <code>${esc(x.emp3)}</code>`:"—"}</td><td><code>${esc(x.code)}</code></td><td>${ST[x.st]||""}${x.fixed?` <span class="st st-gold">已更正</span> ${RI_ST[riState(x.code)]||""}`:""}</td>
+      <td style="white-space:nowrap"><button class="mini-btn" type="button" data-apedit="${esc(x.code)}">修改</button> ${x.st==="ok"||x.st==="ok-wait"?"":`<button class="mini-btn" type="button" data-apok="${esc(x.code)}">通過</button> `}${x.st==="no"||x.st==="no-wait"?"":`<button class="del" type="button" data-apno="${esc(x.code)}">不通過</button>`}</td></tr>`).join("")
     :`<tr><td colspan="7">${list.length?"目前沒有待審核的申請。":"目前還沒有人送出申請。"}</td></tr>`}</tbody>`;
 }
 $("#apReload").addEventListener("click",()=>loadApprovals(true));
@@ -13098,7 +13143,7 @@ async function approveByCode(){
   err.hidden=true;
   if(!code){ err.textContent="新人代碼是 8 個英文字母或數字，例如 X64E-NRJY"; err.hidden=false; Sound.sfx("error"); inp.focus(); return; }
   inp.value=code;
-  const x=AP_ROWS.find(r=>r.code===code)||(typeof RS_ROWS!=="undefined"&&RS_ROWS.find(r=>String(r.code||"").toUpperCase()===code))||{};
+  const x=(AP_ROWS.find(r=>r.code===code)&&apView(AP_ROWS.find(r=>r.code===code)))||(typeof RS_ROWS!=="undefined"&&RS_ROWS.find(r=>String(r.code||"").toUpperCase()===code))||{};
   const d=(FEED&&FEED.approve||{})[code];
   const who=x.name?`「${x.name}」${x.group?`（${x.group}）`:""}`:"這位新人";
   const note=d&&d.ok?"\n（後台紀錄顯示他已經通過過了，再送一次也沒關係。）":x.code?"":"\n（名單裡找不到這個代碼，請確認沒有打錯；通過後，他下次開網站或按「檢查審核結果」就會解鎖。）";
@@ -13117,8 +13162,9 @@ $("#apCodeGo").addEventListener("click",approveByCode);
 $("#apCode").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); approveByCode(); } });
 $("#apShowAll").addEventListener("change",renderApprovals);
 $("#apTable").addEventListener("click",async e=>{
+  const ed=e.target.closest("[data-apedit]"); if(ed){ openRiDlg(ed.dataset.apedit,"approve"); return; }
   const b=e.target.closest("[data-apok],[data-apno]"); if(!b) return;
-  const ok=b.hasAttribute("data-apok"), code=ok?b.dataset.apok:b.dataset.apno, x=AP_ROWS.find(r=>r.code===code)||{code};
+  const ok=b.hasAttribute("data-apok"), code=ok?b.dataset.apok:b.dataset.apno, x=apView(AP_ROWS.find(r=>r.code===code)||{code});
   if(!(await uiConfirm(ok?`確定讓「${x.name||code}」（${x.group||""}）通過審核嗎？`:`確定不讓「${x.name||code}」通過嗎？他會看到申請沒有通過，可以重新申請。`,ok?"通過":"不通過"))) return;
   b.disabled=true;
   const at=Date.now();
@@ -13154,6 +13200,7 @@ async function loadRoster(force){
       const rows=await fetchSheet(loungeSheet(),true);
       (rows||[]).forEach(r=>{
         const ty=String(r[1]||"").trim();
+        if(riAckRow(r)) return;
         if(ty==="apply"){ const c=String(r[2]||"").trim().toUpperCase(); if(c) APPLIED.add(c); return; }
         if(ty==="profileok"){ const k=String(r[8]||"").trim(), c=String(r[2]||"").trim().toUpperCase(); if(k&&c){ if(!PROF_OK.has(k)) PROF_OK.set(k,new Set()); PROF_OK.get(k).add(c); } return; }
         if(ty!=="presence"&&ty!=="here") return;
@@ -13282,16 +13329,22 @@ function riApplyRows(){                                    // 名冊每一列套
     x.ri=rec; if(rec.name) x.name=rec.name; if(rec.group) x.group=rec.group;
   });
 }
-const riDateText=t=>{ if(!(+t>0)) return ""; const d=new Date(+t); return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`; };
 function riInfoHTML(x){
   const r=x.ri; if(!r) return "";
   const bits=[r.emp3?`員編末 3 碼 ${esc(r.emp3)}`:"",+r.join>0?`加入 ${esc(riDateText(r.join))}`:"",r.note?esc(r.note):""].filter(Boolean);
-  return ` <span class="st st-gold" title="管理者補登或修改過">${x.added?"管理者補登":"管理者資料"}</span>${bits.length?`<span class="ahint rinote">${bits.join("・")}</span>`:""}`;
+  const k=RI_ACK[String(x.code).toUpperCase()]; if(k&&k.at>=+r.at&&k.e3){ if(r.emp3) bits.shift(); bits.unshift(`他重填的員編末 3 碼 ${esc(k.e3)}`); }
+  return ` <span class="st st-gold" title="管理者補登或修改過">${x.added?"管理者補登":"管理者資料"}</span>${RI_ST[riState(x.code)]?" "+RI_ST[riState(x.code)]:""}${bits.length?`<span class="ahint rinote">${bits.join("・")}</span>`:""}`;
 }
-function openRiDlg(code){
-  const x=code?RS_ROWS.find(r=>r.code===code)||{code}:null, r=code?riRec(code)||{}:{};
-  $("#riTitle").textContent=code?"修改人員資料":"補登人員資料";
-  $("#riIntro").textContent=code?`新人代碼 ${code}。改好後按「儲存」。`:"名冊裡沒列出來的人，輸入他的新人代碼補上資料。";
+let RI_FROM="";
+function openRiDlg(code,from){
+  RI_FROM=from||"";
+  const ap=code&&AP_ROWS.find(r=>r.code===code);
+  const x=code?(from==="approve"&&ap?apView(ap):RS_ROWS.find(r=>r.code===code)||(ap&&apView(ap))||{code}):null, r=code?riRec(code)||{}:{};
+  $("#riDept").textContent=from==="approve"?"新人審核":"使用者名冊";
+  $("#riTitle").textContent=code?(from==="approve"?"更正申請資料":"修改人員資料"):"補登人員資料";
+  $("#riIntro").textContent=code?`新人代碼 ${code}${x&&x.name?`（${x.name}）`:""}。改好後按「儲存並通知」，他下次開網站就會看到。`:"名冊裡沒列出來的人，輸入他的新人代碼補上資料。";
+  $("#riSave").textContent=code?"儲存並通知":"儲存";
+  $("#riEmpFix").checked=!!(r.empFix&&riState(code)==="empwait"); $("#riMsg").value="";
   $("#riCode").value=code||""; $("#riCode").readOnly=!!code;
   $("#riName").value=r.name||(x&&x.name)||"";
   const g=r.group||(x&&x.group)||"";
@@ -13309,17 +13362,19 @@ $("#riForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const err=$("#riErr"), code=normNewbieCode($("#riCode").value);
   const name=cleanText($("#riName").value,12), group=$("#riGroup").value, emp3=$("#riEmp3").value.replace(/\s/g,"").toUpperCase(), note=cleanText($("#riNote").value,60);
+  const empFix=$("#riEmpFix").checked, msg=cleanText($("#riMsg").value,60);
   const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec($("#riJoin").value), join=m?new Date(+m[1],+m[2]-1,+m[3]).getTime():0;
   err.textContent="";
   if(!code){ err.textContent="新人代碼是 8 個英文字母或數字，例如 X64E-NRJY"; Sound.sfx("error"); return; }
   if(emp3&&!/^[A-Z0-9]{3}$/.test(emp3)){ err.textContent="員工編號只填最後 3 碼（英文字母或數字）"; Sound.sfx("error"); return; }
   if(join&&join>Date.now()){ err.textContent="加入日期不能晚於今天"; Sound.sfx("error"); return; }
-  if(!name&&!group&&!emp3&&!join&&!note){ err.textContent="至少要填一項資料"; Sound.sfx("error"); return; }
+  if(!name&&!group&&!emp3&&!join&&!note&&!empFix&&!msg){ err.textContent="至少要填一項資料"; Sound.sfx("error"); return; }
   const at=Date.now(), rec={code,name,group,emp3,join,note,at};
+  if(empFix) rec.empFix=true; if(msg) rec.msg=msg;
   const btn=$("#riSave"); btn.disabled=true;
   const ok=await adminSend("rinfo",code,"j:"+JSON.stringify(rec),`${RS_ROWS.some(r=>r.code===code&&!r.added)?"修改":"補登"}人員：${name||code}`,String(at));
   btn.disabled=false;
-  if(ok){ RI_LOCAL[code]=rec; $("#riDlg").close(); riApplyRows(); renderRoster(); }
+  if(ok){ RI_LOCAL[code]=rec; $("#riDlg").close(); riApplyRows(); renderRoster(); if(AP_ROWS.length) renderApprovals(); toast(`已儲存，${name||code} 下次開網站時會收到通知`); }
 });
 $("#rsSearch").addEventListener("input",renderRoster);
 $("#rsTable").addEventListener("click",async e=>{
@@ -13623,23 +13678,63 @@ const trialWins=()=>JOBS.reduce((n,j)=>n+jobTier(j.id),0);          // 一轉 1 
 const joinLocal=()=>{ const L=[+S.since,S.onb&&+S.onb.start,+S.applyAt,+S.approvedAt].filter(x=>x>0); return L.length?Math.min(...L):0; };   // 存檔裡最早的加入紀錄
 const joinAt=()=>{ if(+S.joinAdmin>0) return +S.joinAdmin;   // 管理者在名冊填的加入日期最優先
   const L=[+S.joinAt,joinLocal()].filter(x=>x>0); return L.length?Math.min(...L):(+S.profAt||0); };
-function applyRosterInfo(){                               // 管理者在使用者名冊補登或修改了我的資料：套用到角色
+function applyRosterInfo(){                               // 管理者在新人審核／使用者名冊修正了我的資料：套用到角色＋跳通知
   if(!syncGateOk("applyRosterInfo",()=>applyRosterInfo())) return;
   if(!S.group||touristLocked()) return;
   const r=((FEED&&FEED.rinfo)||{})[String(myCode()||"").toUpperCase()];
   if(!r||!(+r.at>0)||+r.at<=(+S.rinfoAt||0)) return;
-  const ch=[];
-  if(r.name&&r.name!==S.name){ S.name=r.name; ch.push(`姓名：${r.name}`); }
-  if(r.group&&r.group!==S.group&&CFG.groups.includes(r.group)){ S.group=r.group; ch.push(`組別：${r.group}`); }
-  if(+r.join>0&&+r.join!==+S.joinAdmin){ S.joinAdmin=+r.join; const d=new Date(+r.join); ch.push(`加入日期：${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`); }
-  S.rinfoAt=+r.at; save();
-  if(!ch.length) return;
-  queueSync(true); try{ lastPresence=0; loungePresence(true,{card:true}).catch(()=>{}); }catch(e){}
-  try{ renderHUD(); renderGroups(); refreshAll(); newFramesCheck(); }catch(e){}
-  try{ if(curPlace) renderPlace(); }catch(e){}
-  const show=()=>{ if(document.querySelector("dialog[open]")){ setTimeout(show,1500); return; } uiAlert(`📋 管理者幫你更新了資料：\n${ch.join("\n")}\n\n如果有錯，請洽管理者。`); };
+  const ch=[], arrow=(k,a,b)=>`<li><b>${k}</b>：${a?`<s>${esc(a)}</s> → `:""}${esc(b)}</li>`;
+  if(r.name&&r.name!==S.name){ ch.push(arrow("姓名",S.name,r.name)); S.name=r.name; }
+  if(r.group&&r.group!==S.group&&CFG.groups.includes(r.group)){ ch.push(arrow("組別",S.group,r.group)); S.group=r.group; }
+  if(+r.join>0&&+r.join!==+S.joinAdmin){ const old=+S.joinAdmin>0?riDateText(S.joinAdmin):""; S.joinAdmin=+r.join; ch.push(arrow("加入日期",old,riDateText(r.join))); }
+  S.rinfoAt=+r.at; S.empFix=r.empFix?+r.at:0; save();
+  if(ch.length){
+    queueSync(true); try{ lastPresence=0; loungePresence(true,{card:true}).catch(()=>{}); }catch(e){}
+    try{ renderHUD(); renderGroups(); refreshAll(); newFramesCheck(); }catch(e){}
+    try{ if(curPlace) renderPlace(); }catch(e){}
+    if(pendingApproval()) sendApply();                    // 審核中：用更正後的資料再送一次申請，管理者那邊就是新資料
+  }
+  renderProfBar();
+  if(!ch.length&&!r.msg&&!r.empFix){ riAckSend(r.at); return; }
+  RN={at:+r.at,ch,msg:r.msg||"",emp:!!r.empFix};
+  const show=()=>{ if(document.querySelector("dialog[open]")||TOUR||LOGIN_GATE){ setTimeout(show,1500); return; } openRnDlg(); };
   setTimeout(show,800);
 }
+let RN=null;
+const riDateText=t=>{ if(!(+t>0)) return ""; const d=new Date(+t); return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`; };
+const empFixNeeded=()=>!!(+S.empFix>0&&S.group&&!touristLocked());
+function riAckSend(at,emp){                                 // 告訴管理者：我看到更正通知了（重填員編的話附上末 3 碼）
+  const e3=emp?String(emp).slice(-3):"";
+  sendForm("lounge",{type:"rinfook",code:myCode(),name:"",group:S.group||"",level:"",av:"",pet:"",msg:`${+at||0}|${e3}`,target:""}).catch(()=>{});
+}
+function openRnDlg(onlyEmp){
+  if(onlyEmp||!RN) RN={at:+S.empFix||0,ch:[],msg:"",emp:true};
+  const d=$("#rnDlg"); if(!d) return;
+  $("#rnTitle").textContent=RN.ch.length?"📋 你的資料已經更正":RN.emp?"📋 請重新填寫員工編號":"📋 管理者的通知";
+  const say=$("#rnSay"); say.hidden=!RN.msg; say.textContent=RN.msg?"「"+RN.msg+"」":"";
+  $("#rnList").innerHTML=RN.ch.length?RN.ch.join(""):""; $("#rnList").hidden=!RN.ch.length;
+  $("#rnEmpBox").hidden=!RN.emp; $("#rnLater").hidden=!RN.emp; $("#rnOk").textContent=RN.emp?"送出":"知道了";
+  $("#rnFoot").hidden=!RN.ch.length; $("#rnErr").textContent=""; $("#rnEmp").value="";
+  d.dataset.done=""; d.showModal(); Sound.sfx("mail");
+  if(RN.emp) setTimeout(()=>$("#rnEmp").focus(),50);
+}
+$("#rnForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const d=$("#rnDlg");
+  if(RN&&RN.emp){
+    const emp=$("#rnEmp").value.trim().toUpperCase().replace(/\s/g,"").slice(0,12);
+    const err=!emp?"請輸入員工編號":!/^[A-Z0-9-]{3,12}$/.test(emp)?"員工編號只能用英文字母、數字或連字號（3–12 碼）":"";
+    if(err){ $("#rnErr").textContent=err; Sound.sfx("error"); return; }
+    S.emp=emp; S.profAt=Date.now(); S.empFix=0; save();
+    logSignup("資料更新"); if(pendingApproval()) sendApply();
+    riAckSend(RN.at,emp); queueSync(true);
+    d.dataset.done="1"; d.close(); renderProfBar(); Sound.sfx("achieve"); toast("員工編號已更新，謝謝你！");
+    return;
+  }
+  riAckSend(RN&&RN.at); d.dataset.done="1"; d.close();
+});
+$("#rnLater").addEventListener("click",()=>{ const d=$("#rnDlg"); d.dataset.done="1"; d.close(); renderProfBar(); toast("可以隨時按畫面上方的「立即填寫」"); });
+$("#rnDlg").addEventListener("close",()=>{ const d=$("#rnDlg"); if(d.dataset.done) return; d.dataset.done="1"; if(RN&&!RN.emp) riAckSend(RN.at); else renderProfBar(); });
 const joinDays=()=>{ const t=joinAt(); if(!t) return 0; const a=new Date(t), b=new Date(); a.setHours(0,0,0,0); b.setHours(0,0,0,0); return Math.round((b-a)/864e5)+1; };   // 照日曆算：加入當天是第 1 天
 const joinDateText=()=>{ const t=joinAt(); if(!t) return ""; const d=new Date(t); return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`; };
 async function loadJoinDate(){                            // 讀後台「登錄日期」：每位新人第一次出現在登錄紀錄的時間

@@ -1593,7 +1593,9 @@ body.tour-lock .mapframe{z-index:41}
 .xmcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border:2px solid #3D4A96;border-radius:5px;background:rgba(11,16,48,.55);color:#fff;text-align:center}
 .xmcard.r{border-color:#F2C14E}.xmcard.h{border-color:#FF9FD0}.xmcard.on{box-shadow:0 0 0 2px #5FE39A}
 .xmcard .xmpv{width:100px;height:84px;padding:4px}.xmcard .xmpv svg{width:100%;height:100%}
-.xmcard.lock .xmpv{filter:brightness(0) opacity(.35)}.xmcard b{font-weight:400;font-size:13px}.xmcard .act{font-size:12px;padding:3px 8px}
+.xmcard.xlock .xmpv{background:#1B2350}.xmcard.xlock .xmpv svg{filter:brightness(0) opacity(.5)}
+@media (max-width:600px){.xmpanel .xmgrid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.xmcard .xmpv{width:88px;height:74px}.xmcard .ahint{font-size:11.5px;letter-spacing:-.2px}}
+.xmcard b{font-weight:400;font-size:13px}.xmcard .act{font-size:12px;padding:3px 8px}
 .xmcard .xmq{font-size:34px;color:#fff;opacity:.6;align-self:center}
 .zdtag.zm{background:linear-gradient(90deg,#8A5A00,#E0A82E,#8A5A00);color:#FFF6CC;box-shadow:inset 0 0 0 1px #FFE38A}.zdtag.zs{background:#2C2F6B;color:#FFD23F;box-shadow:inset 0 0 0 1px #FFD23F}
 @keyframes kgtw{0%,100%{opacity:.12}50%{opacity:1}}.kgsp{animation:kgtw 1.8s ease-in-out infinite}
@@ -3001,7 +3003,7 @@ footer.site p{margin:4px 0}
 
 <footer class="site">
   <p>本站僅就常見問題整理，如有未登錄事宜，請洽部門同仁、公司行政或資訊人員協助。</p>
-  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-11-27T14:34+0800">2026/11/27 14:34</time>。</p>
+  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-12-01T12:59+0800">2026/12/1 12:59</time>。</p>
   <p>Copyright by SINOTECH Engineering Consultants, Ltd. Technology Park &amp; Regional Development Dept.</p>
 </footer>
 
@@ -14800,7 +14802,7 @@ function xmRender(){
 function xmPanelHTML(){
   const n=xmCount(), lock=restricted();
   const card=it=>{ const own=xmOwn(it.id), R=KG_RAR[it.rar]||KG_RAR.n, use=own&&!lock?xmUseLabel(it.id):"";
-    if(!own) return `<div class="xmcard lock ${R[1]}"><span class="xmpv${it.cat==="deco"?" room":""}">${it.rar==="h"?`<b class="xmq">？</b>`:xmPreview(it.id).replace(/^<span class="xmpv[^"]*">|<\/span>$/g,"")}</span><b>？？？</b><span class="ahint">${esc(XM_CAT_S[it.cat])}・${R[0]}</span></div>`;
+    if(!own) return `<div class="xmcard xlock ${R[1]}"><span class="xmpv${it.cat==="deco"?" room":""}">${it.rar==="h"?`<b class="xmq">？</b>`:xmPreview(it.id).replace(/^<span class="xmpv[^"]*">|<\/span>$/g,"")}</span><b>？？？</b><span class="ahint">${esc(XM_CAT_S[it.cat])}・${R[0]}</span></div>`;
     const on=use==="脫下"||use==="拿下"||use==="收起來"||use==="關掉下雪";
     return `<div class="xmcard ${R[1]}${on?" on":""}">${xmPreview(it.id)}<b>${esc(it.name)}</b><span class="ahint">${esc(XM_CAT_S[it.cat])}・${R[0]}</span>${use?`<button class="act${on?" ghost":""}" type="button" data-xmuse="${it.id}">${use}</button>`:""}</div>`; };
   return `<section class="window pbox xmpanel"><div class="abar"><h3>🎅 村長的禮物</h3><span class="ahint">收到 ${n}/13${xmOwn("d_xmsleigh")?"＋麋鹿雪橇":""}</span></div>

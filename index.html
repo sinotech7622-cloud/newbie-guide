@@ -1232,7 +1232,7 @@ body.star-mode #hudFace{box-shadow:0 0 0 3px #FFD23F,0 0 14px #FFD23F}
 .mo-on{--md:0s}
 .mo-on .lav,.mo-on .lav *,.mo-on .lpet svg,.mo-on .lpet0 svg,.mo-on .lpet *,.mo-on .lpet0 *,.mo-on .mvx,.mo-on.mo-mf_shine{animation-delay:var(--md)}
 .mo-on svg g{transform-box:view-box}
-.mo-on .mv-al{transform-origin:4px 23px}.mo-on .mv-ar{transform-origin:28px 23px}.mo-on .mv-all{transform-origin:16px 16px}
+.mo-on .mv-al{transform-origin:4px 23px}.mo-on .mv-ar{transform-origin:28px 23px}.mo-on svg.nv .mv-al{transform-origin:8.5px 17.5px}.mo-on svg.nv .mv-ar{transform-origin:23.5px 17.5px}.mo-on .mv-all{transform-origin:16px 16px}
 .mo-on .lav{transform-origin:50% 100%}
 .moprev{position:relative;overflow:visible}
 .moprev .lav{display:block;width:100%;height:100%}.moprev .lpet0{display:block;width:100%;height:100%}
@@ -1259,6 +1259,7 @@ body.star-mode #hudFace{box-shadow:0 0 0 3px #FFD23F,0 0 14px #FFD23F}
 .mo-k.mo-mo_wave .lav{animation:mvKWave .6s steps(1) infinite;transform-origin:50% 95%}
 @keyframes mvKWave{0%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 .mo-k .mv-mouth{animation:mvMouth .5s steps(1) infinite}
+.mo-k.mo-dz svg.nv .mv-head{animation:mvSway2 .6s steps(1) infinite}.mo-k.mo-mo_wave svg.nv .mv-head{animation:mvSway2 .6s steps(1) infinite}
 @keyframes mvSway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 .mo-mo_turn .lav{animation:mvTurn 2.4s infinite;transform-origin:50% 50%}
 @keyframes mvTurn{0%,40%{transform:scaleX(1)}48%{transform:scaleX(.1)}50%,90%{transform:scaleX(-1)}98%{transform:scaleX(-.1)}100%{transform:scaleX(1)}}
@@ -3029,7 +3030,7 @@ footer.site p{margin:4px 0}
 
 <footer class="site">
   <p>本站僅就常見問題整理，如有未登錄事宜，請洽部門同仁、公司行政或資訊人員協助。</p>
-  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-12-02T18:01+0800">2026/12/2 18:01</time>。</p>
+  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-12-02T18:14+0800">2026/12/2 18:14</time>。</p>
   <p>Copyright by SINOTECH Engineering Consultants, Ltd. Technology Park &amp; Regional Development Dept.</p>
 </footer>
 
@@ -15020,7 +15021,7 @@ function moOf(av){                                          // 名片資料裡�
 }
 function moCls(av,seed){                                    // 加在照片框上的 class 和錯開節奏的 style
   const m=moOf(av); if(!m.mo&&!m.pm&&!m.mf) return {cls:"",style:""};
-  const k=!!(av&&av.kigu&&kgItem(av.kigu)), c=["mo-on"];
+  const k=!!(av&&av.kigu&&kgItem(av.kigu))||avatarParts32(av||{}).rows.length===64, c=["mo-on"];   // 新頭身人物也走整身動作
   if(m.mo){ c.push("mo-"+m.mo); if(m.mo.startsWith("dz_")) c.push("mo-dz"); }
   if(m.pm) c.push("mo-"+m.pm); if(m.mf) c.push("mo-"+m.mf); if(k) c.push("mo-k");
   const h=parseInt(hashStr(String(seed||"")).slice(0,6),36)||0;
@@ -15033,15 +15034,13 @@ function moArmSVG(x0,sleeve,skin){
 }
 function moAvatarSVG64(av,mo,rows,pal){                     // 新 64 格頭身人物：頭、身體、雙手、雙腳分組（座標縮半）
   const R=f=>{ let o=""; rows.forEach((r,y)=>{ for(let x=0;x<r.length;x++){ const c=r[x]; if(c!=="."&&pal[c]&&f(x,y)) o+=`<rect x="${x/2}" y="${y/2}" width=".52" height=".52" fill="${pal[c]}"/>`; } }); return o; };
-  const arm=(x,y)=>y>=34&&y<=50&&(x<=19||x>=44), skin=pal["\uE000"]||pal.s||"#F3C9A0";
+  const skin=pal["\uE000"]||pal.s||"#F3C9A0";
   const mouth=mo==="dz_karaoke"?`<g class="mv-mouth"><rect x="15" y="11" width="2.5" height="1.5" fill="#7A1F2B"/><rect x="15.5" y="11.6" width="1.5" height=".7" fill="#E85A6A"/></g>`:"";
   const eyes=mo==="dz_hum"?`<rect x="11.8" y="8.2" width="2.3" height="2.8" fill="${skin}"/><rect x="18.3" y="8.2" width="2.3" height="2.8" fill="${skin}"/><rect x="11.8" y="9.8" width="2.3" height=".6" fill="#231F20"/><rect x="18.3" y="9.8" width="2.3" height=".6" fill="#231F20"/>`:"";
   const mic=mo==="dz_karaoke"?`<g class="mv-mic"><rect x="24" y="10" width="3" height="3" fill="#231F20"/><rect x="24.7" y="10.7" width="1.6" height="1.6" fill="#C4CAD8"/><rect x="25" y="13" width="1" height="5" fill="#231F20"/></g>`:"";
-  return `<svg viewBox="0 0 32 32" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true" style="overflow:visible"><g class="mv-all"><g class="mv-up">
-    <g class="mv-fl">${R((x,y)=>y>=53&&x<32)}</g><g class="mv-fr">${R((x,y)=>y>=53&&x>=32)}</g>
-    <g class="mv-body">${R((x,y)=>y>=28&&y<53&&!arm(x,y))}</g>
-    <g class="mv-al">${R((x,y)=>arm(x,y)&&x<32)}</g><g class="mv-ar">${R((x,y)=>arm(x,y)&&x>=32)}</g>
-    <g class="mv-head">${R((x,y)=>y<28)}${avMaskSVG(av)}${mouth}${eyes}</g>${mic}</g></g></svg>`;
+  // 頭身分離：手腳都在身體圖裡，不拆開轉（避免手腳斷開）；整身做動作（.mo-k），頭另外搖擺
+  return `<svg class="nv" viewBox="0 0 32 32" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true" style="overflow:visible">
+    <g class="mv-nbody">${R((x,y)=>y>=28)}</g><g class="mv-head">${R((x,y)=>y<28)}${avMaskSVG(av)}${mouth}${eyes}</g>${mic}</svg>`;
 }
 function moAvatarSVG(av,mo){                                // 拆成頭、身體、雙手、雙腳的人物（跳舞用）
   const {rows,pal}=avatarParts32(av);

@@ -3064,7 +3064,7 @@ footer.site p{margin:4px 0}
 
 <footer class="site">
   <p>本站僅就常見問題整理，如有未登錄事宜，請洽部門同仁、公司行政或資訊人員協助。</p>
-  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-12-03T15:09+0800">2026/12/3 15:09</time>。</p>
+  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-12-03T15:52+0800">2026/12/3 15:52</time>。</p>
   <p>Copyright by SINOTECH Engineering Consultants, Ltd. Technology Park &amp; Regional Development Dept.</p>
 </footer>
 
@@ -4046,6 +4046,17 @@ function navCape(job){                                      // 二階職業服�
   const A=NAV.body["_j_"+job+"_2"], Bn=NAV.body["_j_"+job+"_2n"]; if(!A||!Bn) return NAV_CAPE[job]=null;
   const back=[], front=[];
   for(let y=0;y<64;y++) for(let x=0;x<64;x++){ const c=A[y][x], d=Bn[y][x]; if(c==="."||c===d) continue; (d==="."?back:front).push([x,y,c]); }
+  // 內襯：原圖披風被職業服身體擋住的部分是空的，換成較窄的衣服會露出縫 → 用披風最深的顏色補滿兩片之間（只畫在身體後面）
+  const cnt={}; back.forEach(([,,c])=>{ const q=NAV.bpal[c]; if(q&&q[1]!=="ol") cnt[c]=(cnt[c]||0)+1; });
+  const lum=h=>{ const n=parseInt(String(h).slice(1),16); return (n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11; };
+  const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,4), lin=top.sort((a,b)=>lum(NAV.bpal[a][0])-lum(NAV.bpal[b][0]))[0];
+  const ol=Object.keys(NAV.bpal).find(c=>NAV.bpal[c][1]==="ol");
+  if(lin){
+    const rows={}; back.forEach(([x,y])=>{ const r=rows[y]||(rows[y]=[x,x]); r[0]=Math.min(r[0],x); r[1]=Math.max(r[1],x); });
+    const ys=Object.keys(rows).map(Number).sort((a,b)=>a-b), y0=ys[0], y1=ys[ys.length-1], has=new Set(back.map(([x,y])=>y*64+x));
+    for(let y=y0+4;y<=y1;y++){ const r=rows[y]; if(!r||r[1]-r[0]<4) continue;   // 肩膀那幾行不補（領口留給脖子）
+      for(let x=r[0]+1;x<r[1];x++) if(!has.has(y*64+x)) back.push([x,y,y===y1&&ol?ol:lin]); }
+  }
   return NAV_CAPE[job]={back,front};
 }
 function navPose(key,side){                                 // 舉手姿勢：把手部（y34～50）以 y=34 為軸垂直鏡像到肩膀上方；side "b" 雙手、"r" 只有畫面右邊那隻

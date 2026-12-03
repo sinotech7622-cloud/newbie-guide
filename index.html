@@ -1259,7 +1259,9 @@ body.star-mode #hudFace{box-shadow:0 0 0 3px #FFD23F,0 0 14px #FFD23F}
 .mo-k.mo-mo_wave .lav{animation:mvKWave .6s steps(1) infinite;transform-origin:50% 95%}
 @keyframes mvKWave{0%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 .mo-k .mv-mouth{animation:mvMouth .5s steps(1) infinite}
-.mo-k.mo-dz svg.nv .mv-head{animation:mvSway2 .6s steps(1) infinite}.mo-k.mo-mo_wave svg.nv .mv-head{animation:mvSway2 .6s steps(1) infinite}
+@keyframes nvA{0%{opacity:1}50%{opacity:0}}@keyframes nvB{0%{opacity:0}50%{opacity:1}}svg.nv .nvB{opacity:0}.mo-dz_cheer svg.nv .nvA{animation:nvA .8s steps(1) infinite}.mo-dz_cheer svg.nv .nvB{animation:nvB .8s steps(1) infinite}.mo-dz_disco svg.nv .nvA{animation:nvA 1s steps(1) infinite}.mo-dz_disco svg.nv .nvB{animation:nvB 1s steps(1) infinite}.mo-mo_wave svg.nv .nvA{animation:nvA .6s steps(1) infinite}.mo-mo_wave svg.nv .nvB{animation:nvB .6s steps(1) infinite}.fxoff svg.nv .nvB{opacity:0!important}
+@keyframes nvHead{0%{transform:translateX(-.5px)}50%{transform:translateX(.5px)}}.mo-on svg.nv .mv-head{animation:none!important}.mo-on.mo-dz svg.nv .mv-head,.mo-on.mo-mo_wave svg.nv .mv-head{animation:nvHead .6s steps(1) infinite!important;animation-delay:var(--md)!important}
+@keyframes nvOJ{0%{transform:translateX(-8%) rotate(-8deg)}25%{transform:translateY(5%)}50%{transform:translateX(8%) rotate(8deg)}75%{transform:translateY(5%)}}.mo-nv.mo-dz_oj .lav{animation-name:nvOJ!important}
 @keyframes mvSway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 .mo-mo_turn .lav{animation:mvTurn 2.4s infinite;transform-origin:50% 50%}
 @keyframes mvTurn{0%,40%{transform:scaleX(1)}48%{transform:scaleX(.1)}50%,90%{transform:scaleX(-1)}98%{transform:scaleX(-.1)}100%{transform:scaleX(1)}}
@@ -3030,7 +3032,7 @@ footer.site p{margin:4px 0}
 
 <footer class="site">
   <p>本站僅就常見問題整理，如有未登錄事宜，請洽部門同仁、公司行政或資訊人員協助。</p>
-  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-12-02T18:14+0800">2026/12/2 18:14</time>。</p>
+  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-12-03T09:31+0800">2026/12/3 09:31</time>。</p>
   <p>Copyright by SINOTECH Engineering Consultants, Ltd. Technology Park &amp; Regional Development Dept.</p>
 </footer>
 
@@ -4004,12 +4006,27 @@ function navOverlay16(g,rows,mode){                      // 舊的 16 格帽子�
     for(let y=Math.round(Y0);y<Math.round(Y1);y++) for(let x=Math.round(X);x<Math.round(X1);x++) put(x,y,cc); } });
 }
 const navPaste=(g,rows)=>{ for(let y=0;y<64;y++){ const r=rows[y]; for(let x=0;x<64;x++){ const c=r[x]; if(c!==".") g[y][x]=c; } } };
-function avNew(av){
+const NAV_POSE={};
+function navPose(key,side){                                 // 舉手姿勢：把手部（y34～50）以 y=34 為軸垂直鏡像到肩膀上方；side "b" 雙手、"r" 只有畫面右邊那隻
+  const ck=key+side; if(NAV_POSE[ck]) return NAV_POSE[ck];
+  const b=NAV.body[key].map(r=>r.split("")), up=Array.from({length:64},()=>Array(64).fill("."));
+  const isArm=x=>side==="b"?(x<=19||x>=44):x>=44;
+  for(let y=34;y<=50;y++) for(let x=0;x<64;x++) if(isArm(x)&&b[y][x]!=="."){ up[67-y][x]=b[y][x]; b[y][x]="."; }
+  const seen=new Set();                                     // 寬衣服：清掉手翻走後留下的小碎片（< 25 格）
+  for(let y=28;y<64;y++) for(let x=0;x<64;x++){ const k0=y*64+x; if(b[y][x]==="."||seen.has(k0)) continue;
+    const st=[k0], comp=[]; seen.add(k0);
+    while(st.length){ const k=st.pop(); comp.push(k); const cy=k>>6, cx=k&63;
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ const nx=cx+dx, ny=cy+dy; if(nx<0||ny<0||nx>63||ny>63) return; const nk=ny*64+nx; if(b[ny][nx]!=="."&&!seen.has(nk)){ seen.add(nk); st.push(nk); } }); }
+    if(comp.length<25) comp.forEach(k=>{ b[k>>6][k&63]="."; }); }
+  return NAV_POSE[ck]={b:b.map(r=>r.join("")),up:up.map(r=>r.join(""))};
+}
+function avNew(av,pose){
   av=Object.assign({},AV_DEFAULT,av||{});
   const J=jobLook(av), JA=J&&JOB_ART[J.job], jobOut=!!(J&&J.out&&JA);
   const g=Array.from({length:64},()=>Array(64).fill("."));
   const B=jobOut?null:NAV.body[av.outfit];
-  if(B) navPaste(g,B);                                      // 1) 身體：直接用服裝身體圖
+  const P=B&&pose?navPose(av.outfit,pose):null;
+  if(B) navPaste(g,P?P.b:B);                                // 1) 身體：直接用服裝身體圖（舉手姿勢時先拿掉手）
   else {                                                    //    職業服：預設身體模板＋職業配色
     navPaste(g,NAV.body._job);
     const o=(jobOut?JA.out[J.tier-1]:(OUTFIT[av.outfit]||OUTFIT.tee).rows).map(r=>r.replace(/h/g,"s")), Z=NAV.zones;
@@ -4025,8 +4042,9 @@ function avNew(av){
   navPaste(g,NAV.head[av.hair]||NAV.head.short);            // 3) 頭（含髮型）疊在身體上
   const hat=J&&J.hat&&JA?JA.hat[J.tier-1]:null;             // 4) 帽子／配件
   if(hat) navOverlay16(g,hat,"over"); else if(av.acc&&ACC[av.acc]&&ACC[av.acc].rows) navOverlay16(g,ACC[av.acc].rows,"over");
+  if(P) navPaste(g,P.up);                                   // 5) 舉起的手畫在頭的上層
   const pal=Object.assign({},avatarParts(av).pal,navPal(av));
-  return {rows:g.map(r=>r.join("")),pal};
+  return {rows:g.map(r=>r.join("")),pal,posed:!!P};
 }
 const navBox=b=>[16+(b[0]-16)*.75,9.5+(b[1]-13)*.75,b[2]*.75,b[3]*.75];
 if(ACC.smirk&&ACC.smirk.box) ACC.smirk.box=[3,-2,26,26];
@@ -14000,6 +14018,7 @@ function showcaseLists(){
 }
 function outfitDisplaySVG(k,av){
   const o=OUTFIT[k]; if(!o) return "";
+  if(typeof NAV!=="undefined"&&NAV.body[k]) return navClothSVG(k,av,false);
   const {pal}=avatarParts32(Object.assign({},av||S.av||AV_DEFAULT,{outfit:k,jo:0}));
   // 只畫衣服：加上外框後放大、補布料層次
   const bare=o.rows.map(r=>r.replace(/h/g,".").replace(/s/g,"."));
@@ -15023,7 +15042,7 @@ function moCls(av,seed){                                    // 加在照片框�
   const m=moOf(av); if(!m.mo&&!m.pm&&!m.mf) return {cls:"",style:""};
   const k=!!(av&&av.kigu&&kgItem(av.kigu))||avatarParts32(av||{}).rows.length===64, c=["mo-on"];   // 新頭身人物也走整身動作
   if(m.mo){ c.push("mo-"+m.mo); if(m.mo.startsWith("dz_")) c.push("mo-dz"); }
-  if(m.pm) c.push("mo-"+m.pm); if(m.mf) c.push("mo-"+m.mf); if(k) c.push("mo-k");
+  if(m.pm) c.push("mo-"+m.pm); if(m.mf) c.push("mo-"+m.mf); if(k) c.push("mo-k"); if(k&&!(av&&av.kigu&&kgItem(av.kigu))) c.push("mo-nv");   // 新頭身人物：不套會壓扁的動作
   const h=parseInt(hashStr(String(seed||"")).slice(0,6),36)||0;
   return {cls:" "+c.join(" "),style:` style="--md:-${((h%2400)/1000).toFixed(2)}s"`};
 }
@@ -15039,8 +15058,13 @@ function moAvatarSVG64(av,mo,rows,pal){                     // 新 64 格頭身�
   const eyes=mo==="dz_hum"?`<rect x="11.8" y="8.2" width="2.3" height="2.8" fill="${skin}"/><rect x="18.3" y="8.2" width="2.3" height="2.8" fill="${skin}"/><rect x="11.8" y="9.8" width="2.3" height=".6" fill="#231F20"/><rect x="18.3" y="9.8" width="2.3" height=".6" fill="#231F20"/>`:"";
   const mic=mo==="dz_karaoke"?`<g class="mv-mic"><rect x="24" y="10" width="3" height="3" fill="#231F20"/><rect x="24.7" y="10.7" width="1.6" height="1.6" fill="#C4CAD8"/><rect x="25" y="13" width="1" height="5" fill="#231F20"/></g>`:"";
   // 頭身分離：手腳都在身體圖裡，不拆開轉（避免手腳斷開）；整身做動作（.mo-k），頭另外搖擺
-  return `<svg class="nv" viewBox="0 0 32 32" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true" style="overflow:visible">
-    <g class="mv-nbody">${R((x,y)=>y>=28)}</g><g class="mv-head">${R((x,y)=>y<28)}${avMaskSVG(av)}${mouth}${eyes}</g>${mic}</svg>`;
+  const RR=(rw,cls)=>{ const R2=f=>{ let o=""; rw.forEach((r,y)=>{ for(let x=0;x<r.length;x++){ const c=r[x]; if(c!=="."&&pal[c]&&f(x,y)) o+=`<rect x="${x/2}" y="${y/2}" width=".52" height=".52" fill="${pal[c]}"/>`; } }); return o; };
+    return `<g class="${cls}"><g class="mv-nbody">${R2((x,y)=>y>=28)}</g><g class="mv-head">${R2((x,y)=>y<28)}${avMaskSVG(av)}${mouth}${eyes}</g></g>`; };
+  // 舉手姿勢：啦啦隊、迪斯可、揮手與原姿勢交替；滑步雙手張開、唱歌右手舉著麥克風
+  const PS={dz_cheer:["b","alt"],dz_disco:["r","alt"],mo_wave:["r","alt"],dz_slide:["b","hold"],dz_karaoke:["r","hold"]}[mo];
+  const PZ=PS&&!(av.kigu&&kgItem(av.kigu))?avNew(av,PS[0]):null;
+  const inner=PZ&&PZ.posed?(PS[1]==="hold"?RR(PZ.rows,"nvS"):RR(rows,"nvA")+RR(PZ.rows,"nvB")):RR(rows,"nvS");
+  return `<svg class="nv" viewBox="0 0 32 32" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true" style="overflow:visible">${inner}${mic}</svg>`;
 }
 function moAvatarSVG(av,mo){                                // 拆成頭、身體、雙手、雙腳的人物（跳舞用）
   const {rows,pal}=avatarParts32(av);
@@ -16632,8 +16656,15 @@ const CLOSET_GROUPS=[
   {id:"商店", name:"種子商店", who:"", test:k=>!!OUTFIT[k].shop}
 ];
 const outfitOwnedCount=()=>Object.keys(OUTFIT).filter(outfitOK).length;
+function navClothSVG(k,av,sil){                             // 新身體圖的衣服（不含皮膚）；sil=剪影
+  const rows=NAV.body[k], pal=navPal(Object.assign({},AV_DEFAULT,av||S.av||{})), P={};
+  rows.join("").split("").forEach(c=>{ if(c==="."||P[c]!==undefined) return; const q=NAV.bpal[c]; P[c]=!q||q[1]==="skin"?null:(sil?"#3D4A96":pal[c]); });
+  let o=""; rows.forEach((r,y)=>{ for(let x=0;x<64;x++){ const c=r[x]; if(c!=="."&&P[c]) o+=`<rect x="${x/2}" y="${y/2}" width=".52" height=".52" fill="${P[c]}"/>`; } });
+  return `<svg viewBox="3.5 13.5 25 19" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true">${o}</svg>`;
+}
 function outfitSilhouetteSVG(k){
   const o=OUTFIT[k]; if(!o) return "";
+  if(typeof NAV!=="undefined"&&NAV.body[k]) return navClothSVG(k,null,true);
   const bare=o.rows.map(r=>r.replace(/h/g,".").replace(/s/g,"."));
   const rows=scale2x(bare), pal={};
   rows.join("").split("").forEach(c=>{ if(c!==".") pal[c]="#3D4A96"; });

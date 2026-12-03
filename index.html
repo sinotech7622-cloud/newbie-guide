@@ -3064,7 +3064,7 @@ footer.site p{margin:4px 0}
 
 <footer class="site">
   <p>本站僅就常見問題整理，如有未登錄事宜，請洽部門同仁、公司行政或資訊人員協助。</p>
-  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-12-03T14:40+0800">2026/12/3 14:40</time>。</p>
+  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-12-03T14:55+0800">2026/12/3 14:55</time>。</p>
   <p>Copyright by SINOTECH Engineering Consultants, Ltd. Technology Park &amp; Regional Development Dept.</p>
 </footer>
 
@@ -7173,7 +7173,7 @@ let swapDraft=null;
 function renderPetSwap(){
   const box=$("#petSwap"); if(!box) return;
   box.dataset.ok=String(canSwapPet());
-  const head=`<h3 id="psT">寵物交換所</h3>`;
+  const atHome=box.dataset.home==="1", head=atHome?`<h3 id="psT">更換隊長</h3>`:`<h3 id="psT">寵物交換所</h3>`;
   if(!petUnlocked()){
     box.dataset.open="";
     box.innerHTML=head+`<p class="empty-note">升到 LV 3、在溫暖的家領養寵物之後，才能在這裡更換夥伴。</p>`;
@@ -7194,7 +7194,7 @@ function renderPetSwap(){
     return;
   }
   if(box.dataset.open!=="1"){
-    box.innerHTML=head+cur+`<p class="ahint" style="margin:12px 0 0">你的智慧存摺已經滿 ${PET_SWAP_MIN} 點，可以更換夥伴了。名字與衣服會保留。</p>
+    box.innerHTML=head+cur+`<p class="ahint" style="margin:12px 0 0">你的智慧存摺已經滿 ${PET_SWAP_MIN} 點，可以更換夥伴了。名字與衣服會保留。${atHome?"（智慧神殿的寵物交換所也能換）":""}</p>
       <div class="formfoot"><span></span><button class="act" type="button" data-swapopen>更換夥伴</button></div>`;
     return;
   }
@@ -7220,7 +7220,7 @@ function renderPetSwap(){
       <button class="act ghost" type="button" data-swapcancel>取消</button>
       <button class="act" type="button" data-swapok>換成這一隻</button></span></div>`;
 }
-$("#zChapters").addEventListener("change",e=>{
+document.addEventListener("change",e=>{       // 智慧神殿和寵物窩共用
   const n=e.target.name; if(n!=="swap-type"&&n!=="swap-color") return;
   swapDraft=swapDraft||{type:S.pet.type,color:S.pet.color};
   if(n==="swap-type"){ const v=e.target.value, L=petFromLook(v); swapDraft.type=v; swapDraft.color=L.color; swapDraft.name=v===S.pet.type?(S.pet.name||""):lookName(v); Sound.sfx("cursor"); renderPetSwap(); return; }   // 換種類：帶出那隻自己的名字、毛色
@@ -7228,9 +7228,9 @@ $("#zChapters").addEventListener("change",e=>{
   Sound.sfx("cursor");
   const preview=petView(Object.assign({},S.pet,swapDraft));
   $("#swapPv").innerHTML=petSVG(preview);
-  document.querySelectorAll("#zChapters [data-swapth]").forEach(el=>{el.innerHTML=petSVG(petView(Object.assign({},S.pet,swapDraft,{type:el.dataset.swapth})));});
+  document.querySelectorAll("#petSwap [data-swapth]").forEach(el=>{el.innerHTML=petSVG(petView(Object.assign({},S.pet,swapDraft,{type:el.dataset.swapth})));});
 });
-$("#zChapters").addEventListener("click",e=>{
+document.addEventListener("click",e=>{
   const box=$("#petSwap"); if(!box||!box.contains(e.target)) return;
   if(e.target.closest("[data-swapopen]")){ if(!canSwapPet()) return; box.dataset.open="1"; swapDraft=null; Sound.sfx("open"); renderPetSwap(); return; }
   if(e.target.closest("[data-swapcancel]")){ box.dataset.open=""; swapDraft=null; Sound.sfx("back"); renderPetSwap(); return; }
@@ -7243,7 +7243,8 @@ $("#zChapters").addEventListener("click",e=>{
     rememberLooks(); S.pet=petView(Object.assign(nt===S.pet.type?Object.assign({},S.pet):petFromLook(nt),nd,{name}));
     save(); swapDraft=null; box.dataset.open="";
     Sound.sfx("achieve"); toast(`夥伴換成了 ${name}（${PETS[S.pet.type].name}）`);
-    renderHUD(); renderPetSwap(); queueSync();
+    renderHUD(); queueSync();
+    if(box.dataset.home==="1"){ try{ buildMap(); }catch(e){} renderPlace(); } else renderPetSwap();   // 在家換：寵物窩、房間裡的寵物一起更新
   }
 });
 
@@ -11107,7 +11108,7 @@ function partyHTML(){
         const f=L[i];
         if(PARTY_EDIT===i) return partyEditHTML(i,f);
         if(!f) return i>L.length?"":`<div class="pslot empty"><span class="pv dim" aria-hidden="true">＋</span><div><b>跟班 ${i+1}</b><small>位置已解鎖</small></div><button class="act" type="button" data-partyedit="${i}">帶一隻跟班</button></div>`;
-        return `<div class="pslot"><span class="pv">${petSVG(f,"adult")}</span><div><b>${esc(petNameOf(f))}</b><small>跟班 ${i+1}・${esc(PETS[f.type].name)}・💗${affOf(f.type)}</small></div><span class="afilters"><button class="mini-btn" type="button" data-partyedit="${i}">更換</button><button class="mini-btn" type="button" data-partydel="${i}">放回家</button></span></div>`;
+        return `<div class="pslot"><span class="pv">${petSVG(f,"adult")}</span><div><b>${esc(petNameOf(f))}</b><small>跟班 ${i+1}・${esc(PETS[f.type].name)}・💗${affOf(f.type)}</small></div><span class="afilters"><button class="mini-btn" type="button" data-partylead="${i}">設為隊長</button><button class="mini-btn" type="button" data-partyedit="${i}">更換</button><button class="mini-btn" type="button" data-partydel="${i}">放回家</button></span></div>`;
       }).join("")}
     </div></section>`;
 }
@@ -11129,6 +11130,12 @@ document.addEventListener("click",e=>{
     L[i]={type:D.type,color:+D.color||0,name:nm,wear:D.wear||"none",wc:+D.wc||1,gear:D.gear||"",acc:!!D.acc,collar:!!D.collar};
     if(D.gear){ if(S.pet.gear===D.gear) S.pet.gear=""; L.forEach((p,j)=>{ if(j!==i&&p&&p.gear===D.gear) p.gear=""; }); }   // 一次只給一隻戴
     S.party=L.filter(Boolean); partyDone(`🐾 ${nm||PETS[PARTY_DRAFT.type].name}加入出遊隊伍了！`); return; }
+  const pl=t.closest("[data-partylead]"); if(pl&&S.pet){         // 跟班和隊長對調
+    const i=+pl.dataset.partylead, L=partyCard(), f=L[i]; if(!f) return;
+    const o=S.pet; rememberLooks();
+    L[i]={type:o.type,color:+o.color||0,name:cleanText(o.name||"",8),wear:o.wear||"none",wc:+o.wc||1,gear:o.gear||"",acc:!!o.acc,collar:!!o.collar};
+    S.pet=petFromLook(f.type); S.party=L;
+    renderHUD(); partyDone(`🎖️ ${petNameOf(S.pet)}成為隊長了！${petNameOf(o)}當跟班`); return; }
   const pd=t.closest("[data-partydel]"); if(pd){ const L=partyCard(), f=L[+pd.dataset.partydel]; L.splice(+pd.dataset.partydel,1); S.party=L; partyDone(f?`${f.name||PETS[f.type].name}先回家休息了`:""); return; }
   const ft=t.closest("[data-feedto]"); if(ft){ FEED_TO=+ft.dataset.feedto; Sound.sfx("cursor"); const hb=$("#homeBarn"); if(hb) hb.innerHTML=barnHTML(); return; }
 });
@@ -15627,7 +15634,7 @@ async function shopBuy(id,qn){
     renderPlace();
     if(!petUnlocked()) toast(`買下「${it.name}」！升到 LV 3 領養寵物後，就能換成牠`);
     else if(!S.pet){ await adoptShopPet(id,false); renderPlace(); }
-    else if(!(await adoptShopPet(id,true))) toast(`買下「${it.name}」！之後在商店或寵物交換所都能換成牠`);
+    else if(!(await adoptShopPet(id,true))) toast(`買下「${it.name}」！之後在商店、寵物窩或寵物交換所都能換成牠`);
     renderPlace(); return;
   }
   toast(it.cat==="fert"?`買了 ${n} 包${it.name}，到開心農場就能施肥`:it.cat==="snack"?`買了 ${n} 個${it.name}`:it.cat==="petgear"&&!S.pet?`買下「${it.name}」，有寵物之後就能戴上`:WEAR_CATS.has(it.cat)?`買下「${it.name}」，已經${it.cat==="wear"?"換上":"戴上"}了！`:`買下「${it.name}」，已經擺進展示空間！`);
@@ -15638,7 +15645,7 @@ async function adoptShopPet(id,ask){                  // 換成商店買的寵�
   const t=shopPetType(id); if(!t||!petUnlocked()) return false;
   if(S.pet&&S.pet.type===t) return false;
   const keep=S.pet&&(S.pet.name||PETS[S.pet.type].name), nn=lookName(t);
-  if(ask&&S.pet&&!(await uiConfirm(`要把隊長換成${PETS[t].name}「${nn}」嗎？${keep}會先回家休息，之後在智慧神殿的寵物交換所也能換回來。`,"換成"+PETS[t].name))) return false;
+  if(ask&&S.pet&&!(await uiConfirm(`要把隊長換成${PETS[t].name}「${nn}」嗎？${keep}會先回家休息，之後在溫暖的家寵物窩、或智慧神殿的寵物交換所也能換回來。`,"換成"+PETS[t].name))) return false;
   rememberLooks(); S.pet=petFromLook(t);
   save(); queueSync(true); pushFarm(true);
   toast(`${nn}成為你的隊長了！`);
@@ -16625,8 +16632,7 @@ function renderPetPanel(panel){
       <div class="orow" role="radiogroup" aria-label="寵物顏色"><span class="olab" aria-hidden="true">顏色</span><div class="ochoices">
         ${PETC.map((c,i)=>petColorOK(i)?`<label class="opt sw${i>=PETC_SPECIAL?" rare":""}" title="${esc(c[0])}"><input type="radio" name="pet-color-home" value="${i}" ${+pet.color===i?"checked":""}><i style="background:${petSwatch(i)}"></i></label>`:"").join("")}
       </div></div>
-      <p class="ahint" style="margin:10px 0 0">想換夥伴嗎？到「智慧神殿」的寵物交換所，智慧存摺點數滿 ${PET_SWAP_MIN} 點就能更換。</p>
-    </section>`},{id:"wear",label:"🎀 衣服與配件",html:`<section class="window pbox form">
+      </section><section class="window pbox petswap" id="petSwap" data-home="1" aria-labelledby="psT"></section>`},{id:"wear",label:"🎀 衣服與配件",html:`<section class="window pbox form">
       <h3>衣服與配件 ${wearLocked&&!petNoWear(pet.type)?`<span class="st st-off">LV 5 解鎖</span>`:""}</h3>
       ${petNoWear(pet.type)?`<p class="empty-note">${PETS[pet.type].shop?"商店寵物":"隱藏版寵物"}不能換基本款衣服，但可以戴下方「種子商店配件」。</p>`:wearLocked?`<p class="empty-note">升到 <b>LV 5</b> 就能幫牠換衣服和配件，還差 ${tasksToLevel(5)} 個任務。</p>
         <p class="ahint">可以換的有：項圈鈴鐺、圍巾、小帽子、蝴蝶結、小披風、太陽眼鏡，顏色也能自己選。</p>`
@@ -16638,6 +16644,7 @@ function renderPetPanel(panel){
         </div></div>`}
       ${petGearHTML(pet)}
     </section>`},{id:"bond",label:"💞 羈絆",badge:affOf(pet.type)>=AFF_MAX?starsTxt(bondStars(pet.type)).replace(/☆/g,""):"",html:bondHTML(pet)},{id:"party",label:"🐾 出遊隊伍",badge:partySlots()?`${partyList().length}/${partySlots()}`:"🔒",html:partyHTML()},{id:"photo",label:"📸 合照",badge:Object.keys(ppAll()).filter(k=>ppOk(ppAll()[k])).length||"",html:ppAlbumHTML()}])}`;
+  renderPetSwap();
 }
 function petGearHTML(pet){
   const own=Object.keys(PET_GEAR).filter(k=>S.shopOwned&&S.shopOwned[k]);

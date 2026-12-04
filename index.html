@@ -3092,7 +3092,7 @@ footer.site p{margin:4px 0}
 
 <footer class="site">
   <p>本站僅就常見問題整理，如有未登錄事宜，請洽部門同仁、公司行政或資訊人員協助。</p>
-  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-12-04T12:44+0800">2026/12/4 12:44</time>。</p>
+  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-12-04T13:57+0800">2026/12/4 13:57</time>。</p>
   <p>Copyright by SINOTECH Engineering Consultants, Ltd. Technology Park &amp; Regional Development Dept.</p>
 </footer>
 
@@ -4131,9 +4131,9 @@ function avNew(av,pose){
   av=Object.assign({},AV_DEFAULT,av||{});
   const J=jobLook(av), JA=J&&JOB_ART[J.job], jobOut=!!(J&&J.out&&JA);
   const g=Array.from({length:64},()=>Array(64).fill("."));
-  const jt=jobOut?((+av.jv===1)?1:J.tier):0, JK=jobOut?"_j_"+J.job+"_"+jt+(jt===2&&!J.cape?"n":""):"";   // 新的職業服裝身體圖；jv=1 穿一階版
+  const jt=jobOut?((+av.jv===1)?1:J.tier):0, JK=jobOut?"_j_"+J.job+"_"+jt+(jt===2&&NAV.body["_j_"+J.job+"_2n"]?"n":""):"";   // 二階一律用沒有披風的身體，披風另外畫   // 新的職業服裝身體圖；jv=1 穿一階版
   const BK=jobOut?(NAV.body[JK]?JK:""):av.outfit, B=BK?NAV.body[BK]:null;
-  const P=B&&pose&&!(jobOut&&jt===2&&J.cape)?navPose(BK,pose):null;   // 披著披風的二階職業服不做舉手（披風會被翻上去）
+  const P=B&&pose?navPose(BK,pose):null;   // 披著披風的二階職業服不做舉手（披風會被翻上去）
   if(B) navPaste(g,P?P.b:B);                                // 1) 身體：直接用服裝身體圖（舉手姿勢時先拿掉手）
   else {                                                    //    職業服：預設身體模板＋職業配色
     navPaste(g,NAV.body._job);
@@ -4146,7 +4146,7 @@ function avNew(av,pose){
     Z.sl.forEach(([x,y])=>{ const c=x<32?sl:sr; if(c) g[y][x]=c; });
     Z.pants.forEach(([x,y])=>{ if(y<=50){ const ch=(o[15]||"")[colOf(x)]; if(ch&&ch!==".") g[y][x]=ch; } });
   }
-  const CL=J&&J.cape&&!(jobOut&&jt===2)?navCapeFit(J.job,g):null;   // 單獨穿披風（或一階服裝＋披風）：用新設計二階職業服拆出來的披風
+  const CL=J&&J.cape?navCapeFit(J.job,g):null;   // 單獨穿披風（或一階服裝＋披風）：用新設計二階職業服拆出來的披風
   if(CL){ CL.back.forEach(([x,y,c])=>{ if(g[y][x]===".") g[y][x]=c; }); CL.front.forEach(([x,y,c])=>{ g[y][x]=c; }); }
   else if(J&&J.cape&&!(jobOut&&B)) navOverlay16(g,JOB_CAPE[J.tier-1],"under");   // 2) 披風在身體後面
   navPaste(g,NAV.head[av.hair]||NAV.head.short);            // 3) 頭（含髮型）疊在身體上
@@ -7065,6 +7065,7 @@ function sparOpen(){
   if(!loungeReady()){ toast("交誼廳還沒開放，暫時找不到對手"); return; }
   if(!LOUNGE.at){ toast("正在讀取交誼廳的同事名單，等一下再試試"); try{ loadLounge(true); }catch(e){} return; }
   SP={phase:"pick",seen:[]}; sparRoll(false);
+  if(!SP) return;                                          // 沒有對手：sparRoll 已經提示過了
   const d=$("#sparDlg"); if(!d.open) d.showModal();
 }
 function sparRoll(re){
@@ -15387,7 +15388,7 @@ function nvParts(av){                                        // 拆零件；不�
   const B=NAV.body[BK]; if(!B) return null;
   const P=navPose(BK,"b"), arms=B.map((r,y)=>r.split("").map((c,x)=>c!=="."&&P.b[y][x]==="."?c:"."));
   let cape=null;
-  if(J&&J.cape){ if(jobOut&&jt===2){ const C=navCape(J.job); if(C) cape={back:C.back,front:C.front}; } else cape=navCapeFit(J.job,B.map(r=>r.split(""))); }
+  if(J&&J.cape) cape=navCapeFit(J.job,B.map(r=>r.split("")));
   const ov=Array.from({length:64},()=>Array(64).fill("."));
   const hat=J&&J.hat&&JA?JA.hat[J.tier-1]:null;
   if(hat) navOverlay16(ov,hat,"over"); else if(m&&m.rows) navOverlay16(ov,m.rows,"over");

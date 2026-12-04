@@ -1271,13 +1271,24 @@ body.star-mode #hudFace{box-shadow:0 0 0 3px #FFD23F,0 0 14px #FFD23F}
 .mvx{position:absolute;pointer-events:none;opacity:0;z-index:3}
 /* 人物動作 */
 .mo-mo_hop .lav{animation:mvHop 1.2s infinite}
-.nvfr{position:absolute;left:0;top:-12.5%;width:100%;height:112.5%;overflow:hidden;display:block;z-index:1;pointer-events:none}
+.nvfr{position:absolute;left:0;top:-37.5%;width:100%;height:137.5%;overflow:hidden;display:block;z-index:1;pointer-events:none}
 .nvfr i{position:absolute;left:0;top:0;height:100%;width:calc(var(--n)*100%);background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated;animation:nvFr var(--fd) steps(var(--n)) infinite;animation-delay:var(--md,0s)}
 @keyframes nvFr{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 .mo-fr .lav{animation:none!important}
 .mo-fr.mo-dz_slide .lav{animation:mvKSlide 1.6s ease-in-out infinite!important;animation-delay:var(--md,0s)!important}
 @media (prefers-reduced-motion:reduce){.nvfr i{animation:none}}
 .fxoff .mo-fr.mo-on .lav,.fxoff .mo-on .nvfr i{animation:none!important}.fxoff .mvghost{display:none}
+.bdy{animation:bdBob 1.6s steps(1) infinite}
+.bdA{animation:bdAltA 1.2s steps(1) infinite}.bdB{opacity:0;animation:bdAltB 1.2s steps(1) infinite}
+.bd3{filter:drop-shadow(0 0 .6px #FFE58A)}
+.bdsp{animation:bdSp 1.2s steps(1) infinite;opacity:0}
+@keyframes bdBob{0%{transform:translateY(0)}50%{transform:translateY(-.5px)}}
+@keyframes bdAltA{0%{opacity:1}50%{opacity:0}}@keyframes bdAltB{0%{opacity:0}50%{opacity:1}}
+@keyframes bdSp{0%{opacity:0}30%{opacity:1}60%{opacity:0}}
+.fxoff .bdy,.fxoff .bdA,.fxoff .bdB,.fxoff .bdsp{animation:none}
+@media (prefers-reduced-motion:reduce){.bdy,.bdA,.bdB,.bdsp{animation:none}}
+.bdic{background:#E9F4FB!important}
+.lface.bd-lucky{box-shadow:0 0 0 2px #F6CC55,0 0 12px 3px rgba(246,204,85,.75)}
 @keyframes mvHop{0%,40%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(0) scale(1.08,.9)}22%{transform:translateY(-14%) scale(.95,1.06)}34%{transform:translateY(0) scale(1.06,.94)}}
 .mo-mo_sway .lav,.mo-k.mo-dz_karaoke .lav{animation:mvSway 1.6s ease-in-out infinite;transform-origin:50% 95%}
 /* 穿全身裝：手腳拆不開，每支舞改成各自不同的整身動作 */
@@ -3081,7 +3092,7 @@ footer.site p{margin:4px 0}
 
 <footer class="site">
   <p>本站僅就常見問題整理，如有未登錄事宜，請洽部門同仁、公司行政或資訊人員協助。</p>
-  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-12-04T10:06+0800">2026/12/4 10:06</time>。</p>
+  <p>系統維護人員：陳逸歆（#07622）。網站更新時間：<time datetime="2026-12-04T12:44+0800">2026/12/4 12:44</time>。</p>
   <p>Copyright by SINOTECH Engineering Consultants, Ltd. Technology Park &amp; Regional Development Dept.</p>
 </footer>
 
@@ -4227,7 +4238,7 @@ function kgAccSVG(av,sc,ox,oy){
   return o;
 }
 function avMaskSVG(av,sc,ox,oy){ { const kg=av&&av.kigu&&kgItem(av.kigu); if(kg){ sc=sc||1; return `<image href="${kgImg(kg,av)}" x="${ox||0}" y="${oy||0}" width="${32*sc}" height="${32*sc}" style="image-rendering:pixelated"/>`+kgAccSVG(av,sc,ox,oy)+kgFxSVG(Math.min(3,+av.kgs||0),sc,ox,oy); } } const m=ACC[(av||{}).acc]; if(!m||!m.img) return ""; const JL=jobLook(av); if(JL&&JL.hat) return ""; sc=sc||1; const [x,y,w,h]=navBox(m.box); return `<image href="${m.img}" x="${(ox||0)+x*sc}" y="${(oy||0)+y*sc}" width="${w*sc}" height="${h*sc}" style="image-rendering:pixelated"/>`; }
-function avatarSVG(av){const {rows,pal}=avatarParts32(av);return `<svg viewBox="0 0 32 32" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true">${spriteRects(rows,1,0,0,pal)}${avMaskSVG(av)}</svg>`;}
+function avatarSVG(av){const {rows,pal}=avatarParts32(av);const bd=bdSVG(av,rows);return `<svg viewBox="0 0 32 32" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true"${bd?' style="overflow:visible"':""}>${spriteRects(rows,1,0,0,pal)}${avMaskSVG(av)}${bd}</svg>`;}
 
 /* ---- 寵物（LV3 領養／LV5 換衣服；已取消寶寶型態，一律是成年的樣子） ---- */
 Object.assign(SPR,{guardian:["....KKKKKKKK....","...KAAAAAAAAK...","..KAAYYAAYYAAK..","..KAAFYAAFYAAK..","..KAAAAAAAAAAK..","...KAAKKKKAAK...",".KKKAAAAAAAAKKK.","KAAKAISSSSIAKAAK","KAAKAISAASIAKAAK","KAAKAISSSSIAKAAK",".KKKAAAAAAAAKKK.","...KAAIAAIAAK...","...KAAK..KAAK...","...KAAK..KAAK...","..KAAAK..KAAAK..","..KKKKK..KKKKK.."]});
@@ -5284,11 +5295,11 @@ function renderHUD(){
   $("#pGroup").textContent=S.group||"尚未選擇組別";
   try{ if(syncJobAv()) queueSync(); }catch(e){}
   try{ applyJobCursor(); }catch(e){}
-  $("#hudFace").innerHTML=avatarSVG(S.av);
+  $("#hudFace").innerHTML=avatarSVGFit(S.av);
   const jc=jobCur();
   if(jc) $("#pTitle").innerHTML=`${jobMarkHTML(jc,jobTier(jc),true)}${esc(jobName(jc,jobTier(jc)))}・LV ${lv}　${esc(TITLES[lv-1])}`;
   else $("#pTitle").textContent=`LV ${lv}　${TITLES[lv-1]}`;
-  try{ if(kgSyncAv()) queueSync(); if(+(S.av||{}).xt) $("#pTitle").insertAdjacentHTML("beforeend",' <span class="zdtag sm xt">🎄 2026 聖誕收集家</span>'); if(kgDone()) $("#pTitle").insertAdjacentHTML("beforeend",kgMaster()?' <span class="zdtag sm zm">🏮 生肖大師</span>':' <span class="zdtag sm">🏮 十二生肖收藏家</span>'); }catch(e){}
+  try{ if(kgSyncAv()) queueSync(); if(+(S.av||{}).xt) $("#pTitle").insertAdjacentHTML("beforeend",' <span class="zdtag sm xt">🎄 2026 聖誕收集家</span>'); if(bdSyncAv()) queueSync(); if(+(S.av||{}).bt) $("#pTitle").insertAdjacentHTML("beforeend",' <span class="zdtag sm bt">🐥 頭頂派對主</span>'); if(kgDone()) $("#pTitle").insertAdjacentHTML("beforeend",kgMaster()?' <span class="zdtag sm zm">🏮 生肖大師</span>':' <span class="zdtag sm">🏮 十二生肖收藏家</span>'); }catch(e){}
   const base=lvNeed(lv), nextAt=maxed?TOTAL*XP_PER:lvNeed(lv+1);
   const into=Math.max(0,v-base), span=Math.max(1,nextAt-base);
   const pct=maxed?Math.min(100,Math.round(v/Math.max(1,TOTAL*XP_PER)*100)):(span>0?Math.min(100,Math.round(into/span*100)):100);
@@ -5746,7 +5757,7 @@ function fxNoActor(){ return FX_NOACTOR||(FX_NOACTOR={mask:{w:1,h:1,data:new Uin
 function fxActorMe(){                                       // 把自己的角色（含全身裝、配件）轉成效果認得的人形遮罩
   return new Promise(res=>{
     try{
-      const svg=avatarSVG(S.av||AV_DEFAULT).replace('width="100%" height="100%"','width="32" height="32"').replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ');
+      const svg=avatarSVGFit(S.av||AV_DEFAULT).replace('width="100%" height="100%"','width="32" height="32"').replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ');
       const im=new Image(); im.onload=()=>{ try{
         const c=document.createElement("canvas"); c.width=32; c.height=32; const g=c.getContext("2d"); g.drawImage(im,0,0,32,32);
         const d=g.getImageData(0,0,32,32).data; let x0=32,y0=32,x1=-1,y1=-1;
@@ -6143,7 +6154,7 @@ function kgBadgeHTML(av){
   const c=av&&av.home&&Array.isArray(av.home.trc)?av.home.trc.map(n=>+n||0):[0,0,0];
   const tro=c[0]+c[1]+c[2]?`<span class="trotag" title="小遊戲週獎盃">🏆 ${[["金",c[0]],["銀",c[1]],["銅",c[2]]].filter(x=>x[1]).map(x=>`${x[0]} ${x[1]}`).join("・")}</span>`:"";
   const kg=av&&av.kigu&&kgItem(av.kigu), ks=kg?Math.min(3,+av.kgs||0):0;
-  return (av&&+av.xt?`<span class="zdtag xt">🎄 2026 聖誕收集家</span>`:"")+(av&&+av.zt>=2?`<span class="zdtag zm">🏮 生肖大師</span>`:av&&+av.zt?`<span class="zdtag">🏮 十二生肖收藏家</span>`:"")+(ks?`<span class="zdtag zs" title="${esc(kg.name)}全身裝 ${ks} 星">${esc(kg.name)} ${"★".repeat(ks)}</span>`:"")+tro;
+  return (av&&+av.bt?`<span class="zdtag bt">🐥 頭頂派對主</span>`:"")+(av&&+av.xt?`<span class="zdtag xt">🎄 2026 聖誕收集家</span>`:"")+(av&&+av.zt>=2?`<span class="zdtag zm">🏮 生肖大師</span>`:av&&+av.zt?`<span class="zdtag">🏮 十二生肖收藏家</span>`:"")+(ks?`<span class="zdtag zs" title="${esc(kg.name)}全身裝 ${ks} 星">${esc(kg.name)} ${"★".repeat(ks)}</span>`:"")+tro;
 }
 function jobBadgeHTML(av){ return jobBadgeHTML0(av)+kgBadgeHTML(av); }
 function jobBadgeHTML0(av){                             // 名片、拜訪頁：別人的職業
@@ -6366,7 +6377,7 @@ function jobMineHTML(){
   const others=jobLearned().filter(x=>x.id!==id);
   const fd=jobFindsDone(), wd=jobWeaponsDone(), wt=jobWeaponList().length;
   return `<div class="jmine" style="--jc:${j.color}">
-    <span class="jmface" aria-hidden="true">${avatarSVG(S.av||AV_DEFAULT)}</span>
+    <span class="jmface" aria-hidden="true">${avatarSVGFit(S.av||AV_DEFAULT)}</span>
     <div class="jminfo">
       <p class="jmname">${jobMarkHTML(id,t)}<b>${esc(jobName(id,t))}</b>${jobHomeOf(id)?`<span class="jhome">本家</span>`:""}<span class="st st-info">${t>=2?"第二次轉職":"第一次轉職"}</span></p>
       <p class="ahint" style="margin:0">${esc(info.flavor)}</p>
@@ -9314,7 +9325,7 @@ async function pushIfGained(){                            // 合併後比雲端�
   await cloudPush(true);
 }
 function afterProgMerge(){ try{ jobS(); syncJobAv(); }catch(e){} }
-const JOB_AV_KEYS=["job","jt","jo","jh","jc","jl","zt","kgs","xt","kgp"];
+const JOB_AV_KEYS=["job","jt","jo","jh","jc","jl","zt","kgs","xt","kgp","bds","bt"];
 function qtyFingerprint(st){                              // 永久進度以外的部分（種子、蔬菜、點數、田地、佈置…）
   const o={}; Object.keys(st||{}).forEach(k=>{ if(k[0]!=="_"&&!FP_SKIP.has(k)&&!PROG_KEYS.has(k)) o[k]=st[k]; });
   if(isObj(o.av)){ o.av=Object.assign({},o.av); JOB_AV_KEYS.forEach(k=>delete o.av[k]); }
@@ -10132,12 +10143,12 @@ function runCheat(msg){
   }else if(c.kind==="outfit"){
     S.outfits=S.outfits||{}; S.outfits[c.outfit]=true;
     S.av=Object.assign({},S.av||AV_DEFAULT,{outfit:c.outfit}); jobOutfitChanged();
-    gift=`<span class="pv">${avatarSVG(S.av)}</span><div><p class="dbody"><b>秘密服裝：${esc(OUTFIT[c.outfit].name)}</b></p><p class="ahint">已經幫你換上了，之後在「溫暖的家 → 衣櫃」可以隨時換回來。</p></div>`;
+    gift=`<span class="pv">${avatarSVGFit(S.av)}</span><div><p class="dbody"><b>秘密服裝：${esc(OUTFIT[c.outfit].name)}</b></p><p class="ahint">已經幫你換上了，之後在「溫暖的家 → 衣櫃」可以隨時換回來。</p></div>`;
     setTimeout(()=>{ checkAch(); pushFarm(true); },300);
   }else if(c.kind==="acc"){
     S.accs=S.accs||{}; S.accs[c.acc]=true;
     S.av=Object.assign({},S.av||AV_DEFAULT,{acc:c.acc}); jobOutfitChanged("hat");
-    gift=`<span class="pv">${avatarSVG(S.av)}</span><div><p class="dbody"><b>隱藏配件：${esc(ACC[c.acc].name)}</b></p><p class="ahint">已經幫你戴上了，在「角色設定」的配件可以拿下或換回其他配件。</p></div>`;
+    gift=`<span class="pv">${avatarSVGFit(S.av)}</span><div><p class="dbody"><b>隱藏配件：${esc(ACC[c.acc].name)}</b></p><p class="ahint">已經幫你戴上了，在「角色設定」的配件可以拿下或換回其他配件。</p></div>`;
     setTimeout(()=>{ pushFarm(true); },300);
   }else if(c.kind==="deco"){
     shopState(); shopBuysCount(); S.decoCheat=true; let n=0;
@@ -10249,7 +10260,7 @@ function vsProfileHTML(p,h){                            // 拜訪頁的屋主名
   const job=j?`<div class="vsjob">${jobMarkHTML(j.id,t)}<div class="vsjobtxt"><small>${esc(j.group)}・${t>=2?"二轉職業":"職業"}</small><b>${esc(t>=2?j.n2:j.n1)}</b></div></div>`
     :`<div class="vsjob nojob"><span class="jmark" aria-hidden="true">？</span><div class="vsjobtxt"><small>${esc(p.group||"冒險者")}</small><b>還沒有轉職</b></div></div>`;
   const c=Array.isArray(h.trc)?h.trc.map(n=>+n||0):[0,0,0];
-  const badges=(+av.zt?`<span class="vsbadge zd">🏮 十二生肖收藏家</span>`:"")
+  const badges=(+av.zt?`<span class="vsbadge zd">🏮 十二生肖收藏家</span>`:"")+(+av.bt?`<span class="vsbadge zd">🐥 頭頂派對主</span>`:"")
     +(c[0]+c[1]+c[2]?`<span class="vsbadge tro" title="小遊戲週獎盃">🏆 ${[["金",c[0]],["銀",c[1]],["銅",c[2]]].filter(x=>x[1]).map(x=>`${x[0]} ${x[1]}`).join("・")}</span>`:"");
   const cells=[["🏅","成就",h.ach,ACH.length],["🧳","收藏",h.finds,FINDS.length],["🖼","相簿",h.album,ALBUM.length]].filter(x=>x[2]!=null);
   return `<section class="vsprof" style="--jc:${j?j.color:"#8E9AB0"}" aria-label="${esc(p.name||"屋主")}的名片">
@@ -11779,7 +11790,7 @@ $("#placeBody").addEventListener("focusout",()=>{
 function renderPlaceInner(greet){
   const pl=curPlace; if(!pl) return;
   if(pl.id==="myhome"){
-    $("#plHostFace").innerHTML=avatarSVG(S.av);
+    $("#plHostFace").innerHTML=avatarSVGFit(S.av);
     $("#plHostName").textContent=dispName();
     if(greet){
       const n=favList().length;
@@ -11789,7 +11800,7 @@ function renderPlaceInner(greet){
     return;
   }
   if(pl.id==="lounge"){
-    $("#plHostFace").innerHTML=avatarSVG(S.av);
+    $("#plHostFace").innerHTML=avatarSVGFit(S.av);
     $("#plHostName").textContent=dispName();
     if(greet) typeInto($("#plSay"),"來交誼廳看看大家的角色和寵物吧！點人像可以去他家拜訪，幫喜歡的人按讚，按讚最多的人會戴上皇冠。");
     if(greet||LG_SEEN_BASE===null) lgEnter();
@@ -12286,7 +12297,7 @@ function obToProfile(){
 }
 function obFillApply(){
   const pend=pendingApproval();
-  $("#obAv").innerHTML=avatarSVG(S.av||AV_DEFAULT);
+  $("#obAv").innerHTML=avatarSVGFit(S.av||AV_DEFAULT);
   $("#obDoneTitle").textContent=`${dispName()}，你的角色完成了！`;
   $("#obDoneSub").textContent=pend?"加入申請已經送給管理者。審核期間不用等，現在就可以開始冒險。":`歡迎加入${S.group}！現在就可以開始冒險。`;
   const pill=$("#obPill"); pill.textContent=pend?"⏳ 審核中":"✓ 已加入"; pill.classList.toggle("ok",!pend);
@@ -14586,8 +14597,205 @@ SHOP.petgear.items.push(...[["pg_zd_rat", "鼠頭套", 0], ["pg_zd_ox", "牛頭�
 Object.entries({"paper":[["wp_lny","春節燈籠牆紙",70],["wp_shoji","障子格紋牆紙",70],["wp_seigaiha","青海波牆紙",50]],"ground":[["fl_lny","朱紅回紋地板",70],["fl_tatami","榻榻米地板",70]],"rug":[["rug_lny","如意雲紋地毯",60],["rug_sheep","羊年圓毯",60],["rug_cloudsheep","雲羊地墊",50]],"wall":[["d_fuwin","福字春聯窗",90],["d_redlantern","大紅燈籠串",70],["d_cnknot","中國結吊飾",50],["d_goatscroll","吉羊掛畫",80],["d_ema","羊年繪馬",60],["d_shimekazari","注連繩門飾",70],["d_fujiscroll","富士初日掛畫",70],["d_chochin","和風提燈串",60]],"floor":[["d_moneytree","搖錢樹",120],["d_plumlantern","提燈梅花樹",110],["d_candybox","年節糖果盒",40],["d_fluffsheep","毛毛羊擺飾",60],["d_kadomatsu","門松",90],["d_kagamimochi","鏡餅",50],["d_sheepcart","招福羊車",110],["d_bonsai","初日羊盆景",80],["d_plushsheep","坐墊毛毛羊",70]],"wear":[["sh_lion","舞獅裝",110],["sh_goat","吉羊連帽裝",100],["sh_miko","巫女迎歲裝",100],["sh_furisode","小羊晴著",110]],"avacc":[["sa_lionhd","獅頭帽",80],["sa_lionhd2","金獅頭帽",80],["sa_goathood","羊角帽兜",60],["sa_kanzashi","巫女花簪",60],["sa_sheepband","羊耳髮箍",60]],"petgear":[["pg_lion","迷你獅頭",55],["pg_hongbao","紅包領巾",45],["pg_sheephat","小羊帽",50],["pg_bellcollar","金鈴項圈",40]]}).forEach(([cat,L])=>SHOP[cat].items.push(...L));
 Object.assign(SHOP_THEME,{"wp_lny":"lny","fl_lny":"lny","rug_lny":"lny","d_fuwin":"lny","d_redlantern":"lny","d_cnknot":"lny","d_goatscroll":"lny","d_moneytree":"lny","d_plumlantern":"lny","d_candybox":"lny","d_fluffsheep":"lny","sh_lion":"lny","sh_goat":"lny","sa_lionhd":"lny","sa_lionhd2":"lny","sa_goathood":"lny","pg_lion":"lny","pg_hongbao":"lny","wp_shoji":"jpny","wp_seigaiha":"jpny","fl_tatami":"jpny","rug_sheep":"jpny","rug_cloudsheep":"jpny","d_ema":"jpny","d_shimekazari":"jpny","d_fujiscroll":"jpny","d_chochin":"jpny","d_kadomatsu":"jpny","d_kagamimochi":"jpny","d_sheepcart":"jpny","d_bonsai":"jpny","d_plushsheep":"jpny","sh_miko":"jpny","sh_furisode":"jpny","sa_kanzashi":"jpny","sa_sheepband":"jpny","pg_sheephat":"jpny","pg_bellcollar":"jpny"});
 
+
+/* ---- 🐥 頭頂小夥伴盲盒（2027/1/1 上線） ---- */
+const BD_LIST=[{"id": "bd_chick", "name": "小雞嗶嗶", "rar": "n", "desc": "左右歪頭，偶爾拍拍翅膀", "rows": [".....kkkk.....", "....kyyyyk....", "...kyyyyyyk...", "..kyykyykyyk..", "..kyypyyypyk..", "..kyyyooyyyk..", ".kYyyyyyyyyYk.", ".kYYyyyyyyYYk.", "..kyyyyyyyyk..", "...kkkkkkkk..."], "alt": [".....kkkk.....", "....kyyyyk....", "...kyyyyyyk...", "..kyykyykyyk..", "..kyypyyypyk..", "..kyyyooyyyk..", "kYyyyyyyyyyyYk", ".kyyyyyyyyyyk.", "..kyyyyyyyyk..", "...kkkkkkkk..."], "v2": {"y": "#5A5A6A", "Y": "#3A3A48", "p": "#F6A6C1"}}, {"id": "bd_egg", "name": "荷包蛋", "rar": "n", "desc": "攤平躺著，蛋黃偶爾眨眼", "rows": ["....kkkkkk......", "..kkwwwwwwkk....", ".kwwwwkkkkwwkk..", "kwwwwkyyyykwwwk.", "kwwwkyykykyywwk.", "kwwwkyyyyyykwwk.", ".kwwwkyooykwwwk.", "..kwwwkkkkwwwk..", "...kkkwwwwkkk...", "......kkkk......"], "alt": ["....kkkkkk......", "..kkwwwwwwkk....", ".kwwwwkkkkwwkk..", "kwwwwkyyyykwwwk.", "kwwwkyyyyyyywwk.", "kwwwkyyyyyykwwk.", ".kwwwkyooykwwwk.", "..kwwwkkkkwwwk..", "...kkkwwwwkkk...", "......kkkk......"], "v2": {"y": "#FF9A3C"}}, {"id": "bd_mushroom", "name": "小蘑菇", "rar": "n", "desc": "傘蓋上下彈，跳舞時會冒孢子", "rows": ["....kkkkkk....", "..kkrrrrrrkk..", ".krrwwrrrrwrk.", "krrrwwrrrrrrrk", "krwrrrrrwwrrrk", "kkkkkkkkkkkkkk", "...kccccccck..", "...kckcckcck..", "...kccppccck..", "....kkkkkkk..."], "alt": ["....kkkkkk....", "..kkrrrrrrkk..", ".krrrwwrrrrrrk", "krrrwwrrrrrrrk", "krrrrwwrrrrwrk", "kkkkkkkkkkkkkk", "...kccccccck..", "...kckcckcck..", "...kccppccck..", "....kkkkkkk..."], "v2": {"r": "#4A9BE0"}}, {"id": "bd_cloud", "name": "小雲朵", "rar": "n", "desc": "飄上飄下，偶爾滴一滴小雨", "rows": [".....kkkk.......", "....kwwwwk.kkk..", "..kkwwwwwwkwwwk.", ".kwwwwwwwwwwwwwk", "kwwwkwwwwwkwwwWk", "kwwwwwwppwwwwWWk", ".kWwwwwwwwwwWWk.", "..kkkkkkkkkkkk..", "......kbk.......", ".......k........"], "alt": [".....kkkk.......", "....kwwwwk.kkk..", "..kkwwwwwwkwwwk.", ".kwwwwwwwwwwwwwk", "kwwwkwwwwwkwwwWk", "kwwwwwwppwwwwWWk", ".kWwwwwwwwwwWWk.", "..kkkkkkkkkkkk..", "................", "......kbk......."], "v2": {"w": "#FFD6E8", "W": "#F2A6C8"}}, {"id": "bd_sprout", "name": "小豆苗", "rar": "n", "desc": "葉子隨風擺，久了會長高一點", "rows": ["kkk......kkk", "kgGk....kGgk", "kggGk..kGggk", ".kgggkkgggk.", "..kkkGGkkk..", ".....kGk....", ".....kGk....", ".....kGk...."], "alt": [".kkk......kk", ".kgGk....kGg", ".kggGk..kGgg", "..kgggkkgggk", "..kkkGGkkk..", ".....kGk....", ".....kGk....", ".....kGk...."], "v2": {"g": "#E8803A", "G": "#B5522A"}}, {"id": "bd_frog", "name": "小青蛙", "rar": "n", "desc": "鼓鼓臉頰，偶爾吐舌頭抓蒼蠅", "rows": [".kkkk....kkkk.", "kwwwwk..kwwwwk", "kwkkwkkkkwkkwk", "kwwwwllllwwwwk", ".kllllllllllk.", "kllpllllllpllk", "kllkllllllkllk", "kllllkkkkllllk", ".kllllllllllk.", "..kkkkkkkkkk.."], "alt": [".kkkk....kkkk.", "kwwwwk..kwwwwk", "kwkkwkkkkwkkwk", "kwwwwllllwwwwk", ".kllllllllllk.", "kllpllllllpllk", "kllkllllllkllk", "kllllkrrkllllk", ".kllllrrllllk.", "..kkkkkkkkkk.."], "v2": {"l": "#F2D04A"}}, {"id": "bd_pudding", "name": "布丁", "rar": "n", "desc": "Q 彈晃動，跳的時候會抖三下", "rows": ["....kkkkkk....", "...kNNNNNNk...", "..kNnNNNNNNk..", "..kmmmmmmmmk..", ".kmmkmmmmkmmk.", ".kmmmmppmmmmk.", ".kmmmmmmmmmmk.", "kkkkkkkkkkkkkk", "kWWWWWWWWWWWWk", ".kkkkkkkkkkkk."], "alt": [".....kkkkkk...", "....kNNNNNNk..", "...kNnNNNNNNk.", "...kmmmmmmmmk.", "..kmmkmmmmkmmk", "..kmmmmppmmmmk", "..kmmmmmmmmmmk", "kkkkkkkkkkkkkk", "kWWWWWWWWWWWWk", ".kkkkkkkkkkkk."], "v2": {"m": "#B07A4A", "N": "#F4E3C1", "n": "#FFF7E0"}}, {"id": "bd_fish", "name": "金魚缸", "rar": "n", "desc": "金魚在缸裡游來游去、吐泡泡", "rows": ["..kkkkkkkkkk..", ".kbkkkkkkkkbk.", "kbbbbbbbbwbbbk", "kbboookbbbbbbk", "kboooookbbbbbk", "kbbookkbbbwbbk", "kbbbbbbbbbbbbk", ".kBBBBBBBBBBk.", "..kkkkkkkkkk.."], "alt": ["..kkkkkkkkkk..", ".kbkkkkkkkkbk.", "kbbbwbbbbbbbbk", "kbbbbbbkooobbk", "kbbbbbkooooobk", "kbbwbbbkkoobbk", "kbbbbbbbbbbbbk", ".kBBBBBBBBBBk.", "..kkkkkkkkkk.."], "v2": {"o": "#E84A8A"}}, {"id": "bd_rainbow", "name": "小彩虹", "rar": "r", "desc": "彩虹一閃一閃，兩邊雲朵輪流跳", "rows": ["....kkkkkkkk....", "..kkrrrrrrrrkk..", ".krrooooooooorrk", "kroyyyyyyyyyyork", "kroyllllllllyork", "kkkk........kkkk", "kwwwk......kwwwk", "kwwWk......kWwwk", ".kkk........kkk."], "alt": ["....kkkkkkkk....", "..kkooooooookk..", ".kooyyyyyyyyyook", "koyllllllllllyok", "koylrrrrrrrrlyok", "kkkk........kkkk", "kwwwk......kwwwk", "kwwWk......kWwwk", ".kkk........kkk."], "v2": {"r": "#7C5CE0", "o": "#4A9BE0", "y": "#8FD3FF", "l": "#C9B8FF"}}, {"id": "bd_ufo", "name": "小飛碟", "rar": "r", "desc": "慢慢旋轉，底下的光束忽明忽暗", "rows": [".....kkkk.....", "....kbbbbk....", "...kbwbbbbk...", "..kkkkkkkkkk..", ".kssSsssSssSk.", "kSttSSttSSttSk", ".kkkkkkkkkkkk.", "....kqqqqk....", "...kq.qq.qk..."], "alt": [".....kkkk.....", "....kbbbbk....", "...kbwbbbbk...", "..kkkkkkkkkk..", ".kssSsssSssSk.", "kSSttSSttSSttk", ".kkkkkkkkkkkk.", "..............", ".............."], "v2": {"s": "#F6A6C1", "S": "#E58FB0"}}, {"id": "bd_cat", "name": "貓咪麵包", "rar": "r", "desc": "趴著打呼，尾巴一甩一甩，跳舞時會被吵醒", "rows": ["..kk......kk....", ".kcck....kcck...", ".kcCckkkkkcCck..", "kccccccccccccck.", "kcckkcccckkccckk", "kcccccppccccccCk", "kCcccccccccccCk.", ".kkkkkkkkkkkkkk."], "alt": ["..kk......kk..w.", ".kcck....kcck.w.", ".kcCckkkkkcCck..", "kccccccccccccck.", "kcckkcccckkccckk", "kcccccppccccccCk", "kCcccccccccccCk.", ".kkkkkkkkkkkkkk."], "v2": {"c": "#B8BEC8", "C": "#8A909C"}}, {"id": "bd_pineapple", "name": "旺來鳳梨", "rar": "r", "desc": "頭上的葉子轉圈，偶爾冒出「旺！」", "rows": ["...kk.kk.kk...", "..kGgkGgkgGk..", "...kGgGgGgk...", "....kkkkkk....", "...kmymymyk...", "..kymkmymkmk..", "..kmymyppymk..", "..kymymymymk..", "...kmymymyk...", "....kkkkkk...."], "alt": ["..kk.kk.kk....", ".kGgkGgkgGk...", "..kGgGgGgk....", "....kkkkkk....", "...kmymymyk...", "..kymkmymkmk..", "..kmymyppymk..", "..kymymymymk..", "...kmymymyk...", "....kkkkkk...."], "v2": {"m": "#FFF3B0", "y": "#F6E08A"}}, {"id": "bd_lucky", "name": "金招財貓", "rar": "h", "desc": "舉手招財，金幣一顆顆冒出來（隱藏款）", "rows": ["..kk.....kk..kk.", ".kmmk...kmmkkmmk", ".kmrmkkkkmrmkkmk", "kmmmmmmmmmmmmkmk", "kmkkmmmmmkkmmkmk", "kmmmmmrrmmmmmmk.", "kmpmmmmmmmmpmk..", ".kkkkRRRRRkkkk..", ".kmmkyYYykmmk...", "..kmmmyymmmk....", "...kkkkkkkk....."], "alt": ["..kk.....kk.....", ".kmmk...kmmk....", ".kmrmkkkkmrm....", "kmmmmmmmmmmmmk..", "kmkkmmmmmkkmmk..", "kmmmmmrrmmmmmmk.", "kmpmmmmmmmmpmk..", ".kkkkRRRRRkkkk..", ".kmmkyYYykmmk...", "..kmmmyymmmk....", "...kkkkkkkk....."], "v2": {"m": "#FFFFFF", "r": "#E8453C"}}], BD_PAL={"k": "#2B2233", "y": "#FFD84A", "Y": "#E8B22C", "o": "#F28C28", "w": "#FFFFFF", "W": "#E4E8F0", "r": "#E8453C", "R": "#B52A2A", "g": "#6CC24A", "G": "#3F8F35", "b": "#8FD3FF", "B": "#4A9BE0", "p": "#F6A6C1", "n": "#8A5A35", "N": "#5E3A22", "c": "#F5D7A8", "C": "#D9A86C", "v": "#A78BFA", "V": "#7C5CE0", "s": "#C9CED8", "S": "#8E96A8", "t": "#2FD3C9", "q": "#FFF3B0", "l": "#7EE08A", "e": "#FFB14A", "m": "#F2C14E"};
+const BD_BY={}; BD_LIST.forEach(b=>{ BD_BY[b.id]=b; });
+const BD_PRICE=50, BD_DAY_MAX=2, BD_W={n:75/8,r:5.5,h:3}, BD_START=new Date(2027,0,1);
+const BD_RAR={n:["一般款",""],r:["稀有款","r"],h:["隱藏款","h"]};
+const bdItem=id=>BD_BY[id]||null;
+const bdOpen=()=>{ try{ return xmNow()>=BD_START; }catch(e){ return Date.now()>=BD_START.getTime(); } };
+const bdS=()=>{ S.bd=S.bd||{own:{},star:{},fe:0,n:0,pity:0}; S.bd.own=S.bd.own||{}; S.bd.star=S.bd.star||{}; return S.bd; };
+const bdOwn=id=>(+(bdS().own[id])||0)>0;
+const bdStar=id=>Math.min(3,Math.max(0,+(bdS().star[id])||0));
+const bdTwelve=()=>BD_LIST.filter(b=>b.rar!=="h");
+const bdCount=()=>bdTwelve().filter(b=>bdOwn(b.id)).length;
+const bdAll=()=>BD_LIST.filter(b=>bdOwn(b.id)).length;
+const bdLeft=()=>{ const K=bdS(); return K.day===dayKey()?Math.max(0,BD_DAY_MAX-(+K.dn||0)):BD_DAY_MAX; };
+const BD_GOLD=["#7A4E0E","#B57A16","#E0A42A","#F6CC55","#FFE58A","#FFF6CF"];
+function bdLook(av){                                         // 這個人頭上的小夥伴：圖、星數、顏色
+  if(!av||!av.bd||(av.kigu&&kgItem(av.kigu))) return null;
+  const b=bdItem(av.bd); if(!b) return null;
+  const st=Math.min(3,Math.max(0,+av.bds||0)), v=Math.min(st>=3?2:st>=2?1:0,Math.max(0,+av.bdv||0));
+  let pal=Object.assign({},BD_PAL,v===1?b.v2:{});
+  if(v===2){ const lum=h=>{ const n=parseInt(String(h).slice(1),16); return (n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11; };
+    pal=Object.fromEntries(Object.entries(pal).map(([c,h])=>[c,c==="k"?"#5A3A08":BD_GOLD[Math.min(5,Math.floor(lum(h)/256*6))]])); }
+  return {b,st,v,pal};
+}
+function bdPlace(L,rows){                                    // 坐在頭髮（或帽子）最上緣，往下陷 2 格
+  const w=L.b.rows[0].length, h=L.b.rows.length, x0=Math.round(33.5-w/2); let top=99;
+  for(let x=Math.max(0,x0);x<Math.min(64,x0+w);x++) for(let y=0;y<64;y++) if(rows[y]&&rows[y][x]&&rows[y][x]!=="."){ top=Math.min(top,y); break; }
+  if(top===99) top=6; return {x0,y0:top+2-h,w,h};
+}
+function bdSVG(av,rows){
+  const L=bdLook(av); if(!L||!rows||rows.length!==64) return "";
+  const P=bdPlace(L,rows);
+  const R=rw=>{ let o=""; rw.forEach((r,y)=>{ for(let x=0;x<r.length;x++){ const c=r[x]; if(c===".") continue; o+=`<rect x="${(P.x0+x)/2}" y="${(P.y0+y)/2}" width=".52" height=".52" fill="${L.pal[c]}"/>`; } }); return o; };
+  const sp=L.st>=3?[[-1,1],[P.w/2+1,0],[P.w/2+.5,P.h/2]].map(([dx,dy],i)=>`<rect class="bdsp" style="animation-delay:${i*.4}s" x="${(P.x0/2+dx).toFixed(2)}" y="${(P.y0/2+dy).toFixed(2)}" width=".6" height=".6" fill="#FFF3B0"/>`).join(""):"";
+  return `<g class="bdy${L.st>=3?" bd3":""}">${L.st>=1?`<g class="bdA">${R(L.b.rows)}</g><g class="bdB">${R(L.b.alt)}</g>`:R(L.b.rows)}${sp}</g>`;
+}
+function avatarSVGFit(av){                                 // 小頭像框：有小夥伴時把畫面往上放大，整隻放進框內
+  const svg=avatarSVG(av), L=bdLook(av); if(!L) return svg;
+  const rows=avatarParts32(av).rows; if(rows.length!==64) return svg;
+  const T=Math.min(0,bdPlace(L,rows).y0/2-.8); if(T>=0) return svg; const sz=32-T;
+  return svg.replace('viewBox="0 0 32 32"',`viewBox="${(T/2).toFixed(2)} ${T.toFixed(2)} ${sz.toFixed(2)} ${sz.toFixed(2)}"`).replace(' style="overflow:visible"',"");
+}
+function avHeadTop(av){                                      // 新頭身人物頭頂（有小夥伴就是小夥伴頂端），單位：32 格
+  const rows=avatarParts32(av).rows; if(rows.length!==64) return null;
+  const L=bdLook(av); if(L) return bdPlace(L,rows).y0/2;
+  for(let y=0;y<64;y++) if(/[^.]/.test(rows[y].slice(26,42))) return y/2;
+  return 0;
+}
+function bdIcon(id,lock){                                    // 收藏冊的小圖
+  const b=bdItem(id); if(!b) return "";
+  const L=lock?null:bdLook({bd:id,bds:bdStar(id),bdv:(bdS().v||{})[id]||0}), pal=L?L.pal:null;
+  const w=b.rows[0].length, h=b.rows.length, sz=Math.max(w,h)+4;
+  let o=""; b.rows.forEach((r,y)=>{ for(let x=0;x<r.length;x++){ const c=r[x]; if(c===".") continue; o+=`<rect x="${x+(sz-w)/2}" y="${y+(sz-h)/2}" width="1.03" height="1.03" fill="${lock?"#5B5470":pal[c]}"/>`; } });
+  return `<svg viewBox="0 0 ${sz} ${sz}" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true">${o}</svg>`;
+}
+function bdPick(list){ const L=list.filter(Boolean); let t=L.reduce((a,b)=>a+BD_W[b.rar],0), r=Math.random()*t; for(const b of L){ r-=BD_W[b.rar]; if(r<0) return b; } return L[L.length-1]; }
+function bdSyncAv(){                                         // 頭上那隻的星數、稱號「頭頂派對主」
+  const av=S.av||AV_DEFAULT, w=av.bd&&bdOwn(av.bd)?av.bd:"", st=w?bdStar(w):0, bt=bdCount()>=12?1:0; let ch=false;
+  const set=(k,v)=>{ if((+(S.av||{})[k]||0)!==v){ S.av=Object.assign({},S.av||AV_DEFAULT); if(v) S.av[k]=v; else delete S.av[k]; ch=true; } };
+  if(av.bd&&!w){ S.av=Object.assign({},av); delete S.av.bd; delete S.av.bdv; ch=true; }
+  set("bds",st); set("bt",bt);
+  if(ch) save(); return ch;
+}
+FRAME_RULES.bd_party={ok:()=>bdAll()>=6, hint:()=>`抽頭頂小夥伴盲盒收集 6 款（${bdAll()}/6）`};
+Object.assign(FRAME_SAY,{bd_party:["頭頂小夥伴","頭上越來越熱鬧了！這幅「頭頂派對」送給你。"]});
+function bdGain(list){
+  const K=bdS(), wasDone=bdCount()>=12, was6=bdAll()>=6;
+  const res=list.map(b=>{ const isNew=!bdOwn(b.id); K.own[b.id]=(+K.own[b.id]||0)+1; let up=0;
+    if(!isNew){ const st=bdStar(b.id); if(st<3){ K.star[b.id]=st+1; up=st+1; } else K.fe=(+K.fe||0)+1; }
+    return {b,isNew,up}; });
+  if(bdSyncAv()) try{ pushFarm(); }catch(e){}
+  if(!was6&&bdAll()>=6) setTimeout(()=>{ toast("🖼 收集 6 款小夥伴！相簿畫框「頭頂派對」到手"); try{ newFramesCheck(); }catch(e){} },1800);
+  if(!wasDone&&bdCount()>=12) setTimeout(()=>toast("🐥 一般＋稀有 12 款全部到齊！獲得稱號「頭頂派對主」"),3400);
+  return res;
+}
+async function bdDraw(src){                                  // pay（種子，每天 2 盒）、t10／t1（跟生肖盲盒共用的抽獎券）
+  if(touristBlock("抽頭頂小夥伴盲盒")) return;
+  if(!bdOpen()){ toast("頭頂小夥伴盲盒 2027/1/1 才開賣喔！"); return; }
+  const K=bdS(), KG=kgS(); let times=1;
+  if(src==="t10"){ if(!(+KG.t10>0)) return; if(!(await uiConfirm("要用 1 張 🎟 十連抽券抽「頭頂小夥伴」嗎？（生肖盲盒和小夥伴盲盒共用抽獎券）","十連抽"))) return; if(!(+KG.t10>0)) return; KG.t10--; times=10; }
+  else if(src==="t1"){ if(!(+KG.t1>0)) return; KG.t1--; }
+  else{
+    if(bdLeft()<=0){ toast(`今天的 ${BD_DAY_MAX} 盒已經抽完了，明天再來！（抽獎券不受限制）`); Sound.sfx("error"); return; }
+    const used=planPay(BD_PRICE);
+    if(!used){ toast(`種子不夠，還差 ${BD_PRICE-seedTotal()} 顆`); Sound.sfx("error"); return; }
+    if(!(await uiConfirm(`要用 ${BD_PRICE} 顆種子抽 1 個頭頂小夥伴盲盒嗎？（今天還可以抽 ${bdLeft()} 盒）\n會用掉：${usedText(used)}`,"抽一個"))) return;
+    if(bdLeft()<=0) return;
+    paySeeds(used); const d=dayKey(); if(K.day!==d){ K.day=d; K.dn=0; } K.dn=(+K.dn||0)+1;
+    const wasVip=isVip(); S.shopBuys=shopBuysCount()+1; if(!wasVip&&isVip()) setTimeout(vipCongrats,2600);
+  }
+  const out=[];
+  for(let i=0;i<times;i++){                                    // 保底：連續 9 盒沒有稀有，第 10 盒一定是稀有以上
+    let b=bdPick(BD_LIST);
+    if(b.rar==="n"&&(+K.pity||0)>=9) b=bdPick(BD_LIST.filter(x=>x.rar!=="n"));
+    K.pity=b.rar==="n"?(+K.pity||0)+1:0; out.push(b);
+  }
+  K.n=(+K.n||0)+times;
+  const res=bdGain(out); save(); queueSync(true);
+  bdShow(res,src==="t10"?"🎟 十連抽券":src==="t1"?"🎫 單抽券":"頭頂小夥伴"); bdRefresh(); try{ kgRefresh(); }catch(e){}
+}
+function bdDlgEnsure(){
+  let d=$("#bdDlg");
+  if(!d){ document.body.insertAdjacentHTML("beforeend",`<dialog id="bdDlg" aria-labelledby="bdTitle"><div class="window dlg kgwrap"><div class="head"><div><p class="dept">種子商店</p><h3 id="bdTitle">頭頂小夥伴</h3></div><button class="x" type="button" data-close aria-label="關閉">✕</button></div><div class="body" id="bdBody"></div></div></dialog>`); d=$("#bdDlg");
+    d.addEventListener("click",e=>{ const b=e.target.closest("[data-bd]"); if(b){ bdAct(b); return; } if(e.target.closest("[data-close]")) d.close(); }); }
+  return d;
+}
+function bdShow(res,title){
+  const d=bdDlgEnsure(), K=bdS();
+  const best=res.some(x=>x.b.rar==="h")?"h":res.some(x=>x.b.rar==="r")?"r":"n", news=res.filter(x=>x.isNew), ups=res.filter(x=>x.up).length, fe=res.length-news.length-ups;
+  $("#bdTitle").textContent=title;
+  $("#bdBody").innerHTML=`<div class="kgopen ${best}"><span class="kgbig" aria-hidden="true">🐣</span><p class="ahint">開箱中……</p></div>
+    <div class="kgres${res.length>1?" ten":""}" hidden>${res.map((x,i)=>`<div class="kgrc ${BD_RAR[x.b.rar][1]}" style="animation-delay:${i*.12}s"><span class="kgic bdic" aria-hidden="true">${bdIcon(x.b.id)}</span><span class="kgname">${esc(x.b.name)}</span><span class="kgtag">${x.isNew?`<b class="kgnew">NEW</b>・${BD_RAR[x.b.rar][0]}`:x.up?`⭐ 升到 ${"★".repeat(x.up)}`:"🪶 羽毛 +1"}</span></div>`).join("")}</div>
+    <p class="kgsum" hidden>${news.length?`新朋友 ${news.length} 位`:"全部都是重複的"}${ups?`，升星 ${ups} 次`:""}${fe?`，羽毛 +${fe}（現在 ${+K.fe||0} 根）`:""}。收藏冊 ${bdAll()}/13</p>
+    <div class="kgdbtns" hidden>${news.length===1?`<button class="act" type="button" data-bd="wear" data-id="${news[0].b.id}">戴上${esc(news[0].b.name)}</button>`:""}${bdLeft()>0?`<button class="act ghost" type="button" data-bd="draw1">再抽一個（${BD_PRICE}・今天還可 ${bdLeft()} 盒）</button>`:`<span class="ahint">今天的 ${BD_DAY_MAX} 盒抽完了</span>`}<button class="act ghost" type="button" data-close>收下</button></div>`;
+  if(!d.open) d.showModal(); Sound.sfx("open");
+  const px=fxOK(); if(px){ const op=$("#bdBody .kgopen"), big=op&&op.querySelector(".kgbig"); if(big){ big.hidden=true; fxPlay("chestOpen",{host:op,before:big,k:2,dur:1.9}); } }
+  setTimeout(()=>{ const b=$("#bdBody"); if(!b) return; b.querySelector(".kgopen").hidden=true; ["kgres","kgsum","kgdbtns"].forEach(c=>{ const el=b.querySelector("."+c); if(el) el.hidden=false; });
+    Sound.sfx(best==="n"?"get":"achieve");
+    if(px&&best!=="n"){ fxPlay("collectBurst",{at:b.querySelector(".kgres"),k:3}); if(best==="h") fxPlay("firework",{at:"center"}); } },px?1800:1100);
+}
+function bdWear(id){
+  if(id&&!bdOwn(id)) return;
+  if(touristBlock("戴頭頂小夥伴")) return;
+  S.av=Object.assign({},S.av||AV_DEFAULT);
+  if(id){ S.av.bd=id; const v=+(bdS().v||{})[id]||0; if(v) S.av.bdv=v; else delete S.av.bdv; } else { delete S.av.bd; delete S.av.bdv; delete S.av.bds; }
+  bdSyncAv(); save(); pushFarm(); queueSync(); Sound.sfx(id?"get":"undo");
+  toast(id?`「${bdItem(id).name}」跳到你頭上了！${(S.av||{}).kigu?"（穿全身裝時看不到，脫下就會出現）":""}`:"頭上的小夥伴下來休息了");
+  renderHUD(); try{ buildMap(); }catch(e){} const d=$("#bdDlg"); if(d&&d.open) d.close();
+  if(curPlace&&(curPlace.id==="myhome"||curPlace.id==="seedshop")) renderPlace(); else bdRefresh();
+}
+async function bdFeather(what){                              // 5 根羽毛：指定換一款還沒有的，或換 50 顆種子
+  if(touristBlock("使用羽毛")) return;
+  const K=bdS(); if((+K.fe||0)<5) return;
+  if(what==="seed"){ K.fe-=5; const t=tradeSeed(); seeds()[t]=(seeds()[t]||0)+BD_PRICE; save(); queueSync(true); Sound.sfx("get"); toast(`5 根羽毛換成 ${CROPS[t].name}種子 ×${BD_PRICE}`); return bdRefresh(); }
+  const b=bdItem(what); if(!b||bdOwn(b.id)) return;
+  if(!(await uiConfirm(`要用 5 根羽毛換「${b.name}」嗎？`,"兌換"))) return;
+  if((+K.fe||0)<5||bdOwn(b.id)) return;
+  K.fe-=5; const res=bdGain([b]); save(); queueSync(true); bdShow(res,"🪶 羽毛兌換"); bdRefresh();
+}
+function bdVariant(id,v){                                    // 顏色：0 原色、1 換色（★★）、2 金色（★★★）
+  const st=bdStar(id); if(!bdOwn(id)||(v===1&&st<2)||(v===2&&st<3)) return;
+  const K=bdS(); K.v=K.v||{}; if(v) K.v[id]=v; else delete K.v[id];
+  if((S.av||{}).bd===id){ S.av=Object.assign({},S.av); if(v) S.av.bdv=v; else delete S.av.bdv; pushFarm(); renderHUD(); try{ buildMap(); }catch(e){} }
+  save(); queueSync(); Sound.sfx("select"); bdRefresh();
+}
+let BD_SEL="";
+function bdPanelHTML(mode){
+  if(!bdOpen()) return `<section class="window pbox bdpanel" data-bdmode="${mode}"><div class="abar"><h3>🐥 頭頂小夥伴</h3><span class="ahint">2027/1/1 開賣</span></div>
+    <div class="kgtop"><span class="kgbox" aria-hidden="true">🐣</span><div><p class="dbody">新年新盲盒！站在頭上的小東西，會跟著你的動作一起跳、一起晃。一般 8 款＋稀有 4 款＋隱藏 1 款，<b>2027 年 1 月 1 日開賣</b>，一盒 ${BD_PRICE} 顆種子。</p></div></div>
+    <div class="kggrid">${BD_LIST.map(b=>`<div class="kgcard kglock ${BD_RAR[b.rar][1]}"><span class="kgic bdic" aria-hidden="true">${b.rar==="h"?`<b class="kgq">？</b>`:bdIcon(b.id,true)}</span><span class="kgname">？？？</span><span class="kgtag">${BD_RAR[b.rar][0]}</span></div>`).join("")}</div></section>`;
+  const K=bdS(), KG=kgS(), fe=+K.fe||0, wear=(S.av||{}).bd, tot=seedTotal(), lock=restricted(), left=bdLeft(), t10=+KG.t10||0, t1=+KG.t1||0, miss=BD_LIST.filter(b=>!bdOwn(b.id));
+  const card=b=>{ const own=bdOwn(b.id), on=wear===b.id, R=BD_RAR[b.rar];
+    if(!own) return `<div class="kgcard kglock ${R[1]}" title="還沒抽到"><span class="kgic bdic" aria-hidden="true">${b.rar==="h"?`<b class="kgq">？</b>`:bdIcon(b.id,true)}</span><span class="kgname">？？？</span><span class="kgtag">${R[0]}</span></div>`;
+    return `<button type="button" class="kgcard ${R[1]}${on?" on":""}${BD_SEL===b.id?" sel":""}" data-bd="pick" data-id="${b.id}" aria-pressed="${BD_SEL===b.id}" title="查看${esc(b.name)}"><span class="kgic bdic" aria-hidden="true">${bdIcon(b.id)}</span><span class="kgname">${esc(b.name)}</span><span class="kgtag">${on?"戴著":R[0]}</span>${kgStarsHTML(bdStar(b.id))}</button>`; };
+  const pk=BD_LIST.find(b=>b.id===BD_SEL&&bdOwn(b.id));
+  const pick=pk?(()=>{ const on=wear===pk.id, st=bdStar(pk.id), v=+(K.v||{})[pk.id]||0;
+    const vb=(n,lab,need)=>`<button class="act ${v===n?"":"ghost"}" type="button" data-bd="var" data-id="${pk.id}" data-v="${n}" ${st>=need?"":"disabled"} aria-pressed="${v===n}">${lab}${st>=need?"":`（${"★".repeat(need)}）`}</button>`;
+    return `<div class="kgpick"><span class="kgic" aria-hidden="true">${avatarSVGFit(Object.assign({},S.av||AV_DEFAULT,{kigu:"",bd:pk.id,bds:st,bdv:v}))}</span><div><b>${esc(pk.name)}</b> <span class="ahint">${BD_RAR[pk.rar][0]}・${on?"戴著":"還沒戴"}</span>${kgStarsHTML(st)}
+      <p class="ahint">${esc(pk.desc)}</p><p class="ahint">★ 多一個小動作・★★ 解鎖換色・★★★ 金色閃亮版</p>
+      <div class="kgpickbtns">${vb(0,"原色",0)}${vb(1,"換色",2)}${vb(2,"金色",3)}</div>
+      <div class="kgpickbtns">${on?`<button class="act ghost" type="button" data-bd="off">拿下來</button>`:`<button class="act" type="button" data-bd="wear" data-id="${pk.id}">戴上</button>`}</div></div></div>`; })():`<p class="ahint kgpickhint">點一下收藏冊裡的小夥伴可以查看、換顏色，再按「戴上」。</p>`;
+  return `<section class="window pbox bdpanel" data-bdmode="${mode}">
+    <div class="abar"><h3>🐥 頭頂小夥伴</h3><span class="ahint">已收集 ${bdAll()}/13・抽過 ${+K.n||0} 次</span></div>
+    <div class="kgtop"><span class="kgbox" aria-hidden="true">🐣</span><div>
+      <p class="dbody">站在頭上的小東西，會跟著你的動作一起跳、一起晃。可以和帽子一起戴（會坐在帽子上）；穿全身裝時看不到。</p>
+      <p class="ahint">機率：一般款 8 種共 75%、稀有款（彩虹、飛碟、貓咪麵包、鳳梨）共 22%、隱藏款 3%。<b>保底：連續 9 盒沒有稀有，第 10 盒一定是稀有以上。</b>抽到重複的會升 1 星（最多 ★★★），滿星後變成「🪶 羽毛」。</p></div></div>
+    <div class="kgbtns"><button class="act" type="button" data-bd="draw1" ${lock?"":tot>=BD_PRICE&&left>0?"":"disabled"}>${left>0?`單抽（${BD_PRICE} 顆）`:"今天抽完了"}</button>
+      <span class="ahint">今天還可以抽 <b>${left}</b>/${BD_DAY_MAX} 盒・持有 ${tot} 顆種子・距離保底 ${Math.max(1,10-(+K.pity||0))} 盒</span></div>
+    <div class="kgtix"><span>🎟 十連抽券 <b>${t10}</b></span><button class="act" type="button" data-bd="t10" ${t10>0?"":"disabled"}>用券十連抽</button>
+      <span>🎫 單抽券 <b>${t1}</b></span><button class="act ghost" type="button" data-bd="t1" ${t1>0?"":"disabled"}>用券抽 1 盒</button></div>
+    <p class="ahint">抽獎券跟生肖盲盒共用，用在哪一種都可以，不佔每天 ${BD_DAY_MAX} 盒的上限。</p>
+    <div class="kgfrag"><span>🪶 羽毛 <b>${fe}</b>/5</span><span class="kgbar" aria-hidden="true"><i style="width:${Math.min(100,fe/5*100)}%"></i></span>
+      ${miss.length?`<label class="ahint" for="bdFe">指定換</label><select id="bdFe" data-bdfe ${fe>=5?"":"disabled"}>${miss.map(b=>`<option value="${b.id}">${b.rar==="h"?"隱藏款":esc(b.name)}</option>`).join("")}</select><button class="act ghost" type="button" data-bd="fepick" ${fe>=5?"":"disabled"}>換這款</button>`:""}
+      <button class="act ghost" type="button" data-bd="feseed" ${fe>=5?"":"disabled"}>換 ${BD_PRICE} 顆種子</button></div>
+    <div class="kggrid">${BD_LIST.map(card).join("")}</div>
+    ${pick}
+    ${wear?`<p class="kgoff"><button class="act ghost" type="button" data-bd="off">把小夥伴拿下來</button></p>`:""}
+    ${bdCount()>=12?`<p class="kgdone">🐥 一般＋稀有 12 款到齊：稱號「頭頂派對主」</p>`:`<p class="ahint">收集 6 款拿到相簿畫框「頭頂派對」；一般＋稀有 12 款到齊拿到稱號「頭頂派對主」。</p>`}
+  </section>`;
+}
+function bdRefresh(){ document.querySelectorAll(".bdpanel").forEach(p=>{ p.outerHTML=bdPanelHTML(p.dataset.bdmode); }); }
+async function bdAct(b){
+  const a=b.dataset.bd;
+  if(a==="draw1") return bdDraw("pay");
+  if(a==="t10") return bdDraw("t10");
+  if(a==="t1") return bdDraw("t1");
+  if(a==="pick"){ BD_SEL=BD_SEL===b.dataset.id?"":b.dataset.id; Sound.sfx("cursor"); return bdRefresh(); }
+  if(a==="wear") return bdWear(b.dataset.id);
+  if(a==="off") return bdWear("");
+  if(a==="var") return bdVariant(b.dataset.id,+b.dataset.v||0);
+  if(a==="feseed") return bdFeather("seed");
+  if(a==="fepick"){ const sel=b.closest(".bdpanel").querySelector("[data-bdfe]"); if(sel) return bdFeather(sel.value); }
+}
+document.addEventListener("click",e=>{ const b=e.target.closest(".bdpanel [data-bd]"); if(b) bdAct(b); });
+
 /* ---- 🎁 生肖盲盒（2027 羊年） ---- */
 const KG_PRICE=50, KG_DAY_MAX=2, KG_W={n:75/8,r:5.5,h:3};      // 一般 8 種共 75%、稀有 4 種共 22%、隱藏 3%；用種子每天最多抽 2 盒
+ALBUM.push({id:"bd_party",name:"頭頂派對",rule:true,img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABACAYAAABcIPRGAAAEUUlEQVR4Xu2aS0hUURzGj+HCBxmFMJkQkREErqIMxUoUEjRw4SIiQgSXBVFYQYIEbkqIoHAlSKtoURRUZKDYA6WS2gRRoFAwxUT0BMdWxXfG/7nnnjmv68w0XZgfDJy558y53/c/73un7OODrj8sxqyJsXZOORmo2z8eKy+fHg2EDYCZb7WxMNG2/ovQKVqA2NHXLtKJKzUiffxz4G3x7Zj4cvT7JpHuqZ8T6Z8T5/JeD3hzbToU5FiNAVU8yDIgF5qpuS3c9m4L0oPdQdQ3HgkC8qytWXwpRD06jC1QCAH5CohMrLqQjjJayDCNxmkWomk09i0QewNZ64CJY63BDAOuPg3m/GLiZQDiX99PhHQ2tjavyoQrEK58FacBnXgAQ1FN8LoW5sOBaNglAuHKj7QOAFl8Y1dK/J7SMKFGzAeIxodAHXI9ar4NZwsQL0YuMcYuiOinX55hlTsz36Mit0Lv9KGsn6utlBcDEPvr7iKva+3BrasSj4GP6OpEE8PvR0X6ZvsN5zgzTqNo0qnLv0PmIRwfGZTx7UYoR+LPzu4xBpbyUNZVt3MdSL37YLyRLc/F7qGTxiK2PBXjGEBzd2imT5nE9s18QK9mTaCWQDeRwXVbF/M2AHifVRYwlSjiUVbuRsAm1mcMOGehKAJ9IBM++NzbaaAQ+AjzxTmI/3dKBopN7FvAaxCbVsNcB2PUrbMOqwG6wVRDpfbHWOhovYiKbessG3MFyWiA74VWhCcePuH6Ugf2hnRi14hrMOK6EUHidDtOXMNmT86Tzws6tGNAFm+DDMGoa9MFKOq27bKah++2uq2DWI68HH1cpzxf1C4jH2hk1OvJ1A/rLYxdqGMhzZh0agphuh4BOdLp64/5LysP7wtdd4kHWgNyf0bknt8bNEpr6h716v90mJmcnWL1iXWh+iBchcR3tnRY6/eaRgGEkhE5HQWY6GwJP55x4ZocvA1AfNmrOn4/W4u4UAWhhQfuzLPxnuDpRBScBnDDJsuZwBUhF5nt9erEG8eASq4iXeRSf+z3QiUDxabUAsXGOY0C10Ytl1kkV3I6DxBRzwUUEJ1xNc9W1roOyFvqqs7g1b4OvKtZmqxlrK+dbwJtLYJ65ybqeTXNyjlCzQOmsoS2BUg8hGce5gZ/OTCzmDHhydLIVy4OJlREXn+S4UMmdHiNgeGKNqus88sz1nxCjnDV0IZQhGXkPBiwYT8PjFUzNoaHtyeslTTyB7TVjLG0lxESpYusLS9SC/ieS31PWjKqcHQZgMirebyb9SeN48q5kPmcinzKyJQnT2V1Geo2YnCulLGJB8YTmXw2tc0q6iHFVTYzaIOXGxcrsrvd6WU8xjG/AAkFw9RpoyxOUcoCMTX2J1nXrS3iTQ+9MJHzXXU7u1C+gSB5oP5KlXPh+CAdRbyxCxUabiJPb3681oFC4OoavvzzLpRvSgaKTexbIDSI5X/ExgXxp7+4Evsu9BeYIBLvFHlxYAAAAABJRU5ErkJggg=="});
 ALBUM.push({id:"zd_all",name:"生肖大集合",rule:true,img:"data:image/png;base64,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"});
 const kgS=()=>{ S.kg=S.kg||{own:{},frag:0,n:0}; S.kg.own=S.kg.own||{}; S.kg.star=S.kg.star||{}; if(!S.kg.sm) kgStarMig(S.kg); return S.kg; };
 function kgStarMig(K){                                     // 升星上線前抽到的重複套裝：自動換成星星（碎片保留，只做一次）
@@ -15141,10 +15349,10 @@ const MO_FXOF={dz_robot:"electric",dz_slide:"haste",dz_cheer:"confetti",mo_love:
 (function(){ try{ const st=document.createElement("style"); st.id="moFxCss";
   st.textContent=Object.entries(MO_FX).map(([k,f])=>["back","front"].filter(l=>f[l]).map(l=>`.mvfx-${k}-${l[0]} i{background-image:url(${f[l]})}`).join("")).join("");
   document.head.appendChild(st); }catch(e){} })();
-function moFxHTML(names,layer,sc){                          // layer: "back" 在人物後面、"front" 在前面；sc 縮放（寵物用 0.6）
+function moFxHTML(names,layer,sc,dy){                          // layer: "back" 在人物後面、"front" 在前面；sc 縮放（寵物用 0.6）
   sc=sc||1;
   return names.map(k=>{ const f=MO_FX[k]; if(!f||!f[layer]) return "";
-    const [bx0,by0,bw0,bh0]=f.b, gx=f.a[0]+(bx0-f.o[0])*sc, gy=f.a[1]+(by0-f.o[1])*sc, bw=bw0*sc, bh=bh0*sc, P=v=>(v/32*100).toFixed(2)+"%";
+    const [bx0,by0,bw0,bh0]=f.b, gx=f.a[0]+(bx0-f.o[0])*sc, gy=f.a[1]+(by0-f.o[1])*sc+((dy&&dy[k])||0), bw=bw0*sc, bh=bh0*sc, P=v=>(v/32*100).toFixed(2)+"%";
     return `<span class="mvfx mvfx-${layer[0]} mvfx-${k}-${layer[0]}" style="left:${P(gx)};top:${P(gy)};width:${P(bw)};height:${P(bh)}" aria-hidden="true"><i style="width:${f.n*100}%;--fn:${f.n};--fd:${(f.n/f.fps).toFixed(2)}s"></i></span>`; }).join("");
 }
 const MO_SPLIT=new Set(["dz_disco","dz_robot","dz_cheer","dz_kick","dz_oj","dz_slide","dz_karaoke","dz_hum","mo_wave"]);   // 要把手腳拆開動的
@@ -15204,9 +15412,9 @@ function nvRot(A,side,ang){                                  // 手臂繞肩膀�
   return out;
 }
 function nvCompose(L,f){                                     // 一格：80 行（上面多 8 行給跳躍）
-  const G=Array.from({length:80},()=>Array(64).fill(".")), O=8;
+  const G=Array.from({length:88},()=>Array(64).fill(".")), O=24;
   const put=(rows,dx,dy,cond,empty)=>{ for(let y=0;y<rows.length;y++){ const r=rows[y]; for(let x=0;x<64;x++){ const c=r[x]; if(c==="."||(cond&&!cond(x,y))) continue;
-    const X=x+dx, Y=y+dy+O; if(X<0||X>63||Y<0||Y>79) continue; if(empty&&G[Y][X]!==".") continue; G[Y][X]=c; } } };
+    const X=x+dx, Y=y+dy+O; if(X<0||X>63||Y<0||Y>87) continue; if(empty&&G[Y][X]!==".") continue; G[Y][X]=c; } } };
   const dy=f.dy||0, sq=f.sq||0, ux=f.ux||0, a=f.a||[0,0], ll=f.ll||[0,0], lr=f.lr||[0,0], cp=f.c||[0,0];
   put(L.body,ux,dy+sq,(x,y)=>y<55);
   put(L.body,ll[0],dy+ll[1],(x,y)=>y>=55&&x<=32);
@@ -15230,13 +15438,18 @@ function nvFrames(av,mo){                                    // 影格帶 data U
   try{
     const L=nvParts(av);
     if(L){
-      const n=D.f.length, W=64*n, cv=document.createElement("canvas"); cv.width=W; cv.height=80; const ctx=cv.getContext("2d");
-      const img=ctx.createImageData(W,80), px=img.data, rgb={};
-      const toRGB=c=>{ if(c in rgb) return rgb[c]; const v=String(L.pal[c]||""); let r=null;
+      const n=D.f.length, W=64*n, cv=document.createElement("canvas"); cv.width=W; cv.height=88; const ctx=cv.getContext("2d");
+      const img=ctx.createImageData(W,88), px=img.data, rgb={};
+      const toRGB=c=>{ if(c in rgb) return rgb[c]; const v=c[0]==="\u0001"?String(bdLook(av).pal[c[1]]||""):String(L.pal[c]||""); let r=null;
         if(/^#[0-9a-f]{6}$/i.test(v)) r=[parseInt(v.slice(1,3),16),parseInt(v.slice(3,5),16),parseInt(v.slice(5,7),16)];
         else if(/^#[0-9a-f]{3}$/i.test(v)) r=[...v.slice(1)].map(h=>parseInt(h+h,16));
         return rgb[c]=r; };
-      D.f.forEach((f,i)=>{ const G=nvCompose(L,f); for(let y=0;y<80;y++){ const row=G[y]; for(let x=0;x<64;x++){ const c=row[x]; if(c===".") continue; const q=toRGB(c); if(!q) continue;
+      const BL=bdLook(av), BP=BL?bdPlace(BL,avatarParts32(av).rows):null, hexRGB=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+      D.f.forEach((f,i)=>{ const G=nvCompose(L,f);
+        if(BL){ const p=D.f[(i-1+n)%n]||{}, bx=(p.ux||0)+(p.hx||0), by=(p.dy||0)+(p.sq||0)+(p.hy||0)-(BL.st>=3&&(f.dy||0)<0?1:0);   // 慢一格跟上；★★★ 跳得更高
+          const rw=BL.st>=1&&i%4>=2?BL.b.alt:BL.b.rows;
+          rw.forEach((r,y)=>{ for(let x=0;x<r.length;x++){ const c=r[x]; if(c===".") continue; const X=BP.x0+x+bx, Y=BP.y0+y+by+24; if(X<0||X>63||Y<0||Y>87) continue; G[Y][X]="\u0001"+c; } }); }
+        for(let y=0;y<88;y++){ const row=G[y]; for(let x=0;x<64;x++){ const c=row[x]; if(c===".") continue; const q=toRGB(c); if(!q) continue;
         const o=(y*W+i*64+x)*4; px[o]=q[0]; px[o+1]=q[1]; px[o+2]=q[2]; px[o+3]=255; } } });
       ctx.putImageData(img,0,0); url=cv.toDataURL("image/png");
     }
@@ -15249,6 +15462,10 @@ function nvFramesHTML(av,mo){
   return `<span class="nvfr" aria-hidden="true"><i style="background-image:url(${url});--n:${D.f.length};--fd:${(D.f.length*D.ms/1000).toFixed(2)}s"></i></span>`;
 }
 function moCls(av,seed){                                    // 加在照片框上的 class 和錯開節奏的 style
+  const lk=av&&av.bd==="bd_lucky"&&!(av.kigu&&kgItem(av.kigu))?" bd-lucky":"";
+  const r=moCls0(av,seed); return {cls:r.cls+lk,style:r.style};
+}
+function moCls0(av,seed){
   const m=moOf(av); if(!m.mo&&!m.pm&&!m.mf) return {cls:"",style:""};
   const k=!!(av&&av.kigu&&kgItem(av.kigu))||avatarParts32(av||{}).rows.length===64, c=["mo-on"];   // 新頭身人物也走整身動作
   if(m.mo){ c.push("mo-"+m.mo); if(m.mo.startsWith("dz_")) c.push("mo-dz"); }
@@ -15270,7 +15487,7 @@ function moAvatarSVG64(av,mo,rows,pal){                     // 新 64 格頭身�
   const mic=mo==="dz_karaoke"?`<g class="mv-mic"><rect x="24" y="10" width="3" height="3" fill="#231F20"/><rect x="24.7" y="10.7" width="1.6" height="1.6" fill="#C4CAD8"/><rect x="25" y="13" width="1" height="5" fill="#231F20"/></g>`:"";
   // 頭身分離：手腳都在身體圖裡，不拆開轉（避免手腳斷開）；整身做動作（.mo-k），頭另外搖擺
   const RR=(rw,cls)=>{ const R2=f=>{ let o=""; rw.forEach((r,y)=>{ for(let x=0;x<r.length;x++){ const c=r[x]; if(c!=="."&&pal[c]&&f(x,y)) o+=`<rect x="${x/2}" y="${y/2}" width=".52" height=".52" fill="${pal[c]}"/>`; } }); return o; };
-    return `<g class="${cls}"><g class="mv-nbody">${R2((x,y)=>y>=28)}</g><g class="mv-head">${R2((x,y)=>y<28)}${avMaskSVG(av)}${mouth}${eyes}</g></g>`; };
+    return `<g class="${cls}"><g class="mv-nbody">${R2((x,y)=>y>=28)}</g><g class="mv-head">${R2((x,y)=>y<28)}${avMaskSVG(av)}${mouth}${eyes}${bdSVG(av,rows)}</g></g>`; };
   // 舉手姿勢：啦啦隊、迪斯可、揮手與原姿勢交替；滑步雙手張開、唱歌右手舉著麥克風
   const PS={dz_cheer:["b","alt"],dz_disco:["r","alt"],mo_wave:["r","alt"],dz_slide:["b","hold"],dz_karaoke:["r","hold"]}[mo];
   const PZ=PS&&!(av.kigu&&kgItem(av.kigu))?avNew(av,PS[0]):null;
@@ -15306,7 +15523,8 @@ function moLavHTML(av){                                     // 照片裡的人�
   if(fx.includes("haste")&&avatarParts32(av).rows.length===64){   // 新頭身人物：用自己的身影當殘影
     fx=fx.filter(x=>x!=="haste"); const sv=avatarSVG(av); gh=`<span class="mvghost g2">${sv}</span><span class="mvghost g1">${sv}</span>`; }
   const frH=m.mo&&NVFR_DEF[m.mo]?nvFramesHTML(av,m.mo):"";
-  let h=`<span class="lav" aria-hidden="true">${gh}${moFxHTML(fx,"back")}${frH?frH:m.mo&&MO_SPLIT.has(m.mo)&&!k?moAvatarSVG(av,m.mo):k&&(m.mo==="dz_karaoke"||m.mo==="dz_hum")?avatarSVG(av).replace(/<\/svg>$/,moFaceBits(av,m.mo)+"</svg>"):avatarSVG(av)}${moFxHTML(fx,"front")}</span>`;
+  let hdy=null; if(fx.includes("halo")){ const t=avHeadTop(av); if(t!==null) hdy={halo:(t-9.5)-(MO_FX.halo.a[1]+MO_FX.halo.b[1]-MO_FX.halo.o[1])}; }   // 光環貼在頭頂（或小夥伴頭上）
+  let h=`<span class="lav" aria-hidden="true">${gh}${moFxHTML(fx,"back",1,hdy)}${frH?frH:m.mo&&MO_SPLIT.has(m.mo)&&!k?moAvatarSVG(av,m.mo):k&&(m.mo==="dz_karaoke"||m.mo==="dz_hum")?avatarSVG(av).replace(/<\/svg>$/,moFaceBits(av,m.mo)+"</svg>"):avatarSVG(av)}${moFxHTML(fx,"front",1,hdy)}</span>`;
   if(m.mo==="dz_karaoke"||m.mo==="dz_hum") h+=`<span class="mvx mvn n1" aria-hidden="true">♪</span><span class="mvx mvn n2" aria-hidden="true">♫</span><span class="mvx mvn n3" aria-hidden="true">♪</span>`;
   if(m.mf==="mf_shine") h+=[1,2,3].map(i=>`<span class="mvx mvs n${i}" aria-hidden="true">${MO_STAR}</span>`).join("");
   return h;
@@ -15583,6 +15801,7 @@ function renderSeedShop(body){
   body.innerHTML=tabsHTML("seedshop",[{id:"shop",label:"🛒 商店",html:`<details class="window pbox shoproom"${SHOP_ROOM_OPEN?" open":""}><summary>🏠 看看我家的展示空間<span class="ahint">買了家具、換了衣服，可以馬上看到效果</span></summary>
       ${roomHTML(Object.assign({},snap,{pet:S.pet,petStage:petStage(),av:S.av,splats:[]}),{host:dispName(),hostId:"shopHost",petId:"shopPet",label:"我家"})}</details>
     <div id="shopPanel"></div>`},
+    {id:"bd",label:"🐥 頭頂小夥伴",badge:bdOpen()?(bdLeft()>0&&!bdS().n?"新上市":(+bdS().fe||0)>=5?"羽毛可換":""):"1/1 開賣",html:bdPanelHTML("shop")},
     {id:"kg",label:"🎁 生肖盲盒",badge:(+kgS().t10||0)+(+kgS().t1||0)>0?"有抽獎券":kgBoost()?"羊年加碼":(+kgS().frag||0)>=5&&KIGU.some(k=>!kgOwn(k.id))?"可重抽":"",html:kgPanelHTML("shop")},
     {id:"quiz",label:"❓ 每日問答",badge:bst==="new"?"可挑戰":bst==="pick"?"種子待領":"",html:bossBoxHTML()},
     {id:"buy",label:"🧳 小物收購",badge:spare?`可賣 ${spare}`:"",html:buybackHTML()}],{def:bst==="new"||bst==="pick"?"quiz":"shop"});
@@ -16603,7 +16822,7 @@ function renderWardrobe(panel){
     <section class="window pbox">
       <h3>我的角色</h3>
       <div class="me">
-        <span class="mebig" aria-hidden="true">${avatarSVG(S.av)}</span>
+        <span class="mebig" aria-hidden="true">${avatarSVGFit(S.av)}</span>
         <div>
           <p class="mename">${esc(dispName())}</p>${S.nick?`<p class="ahint" style="margin:0">真實姓名 ${esc(S.name)}</p>`:""}
           <p class="ahint" style="margin:0">${esc(S.group||"尚未選擇組別")}</p>
@@ -16925,7 +17144,7 @@ function renderCloset(panel){
             <span class="armmeta">${on?'<span class="st st-gold">穿著中</span>':own?"已取得":"未取得"}</span>
           </button>`;
         }).join("")}</div></div>`};
-    })).concat([{id:"kg",label:"🎁 盲盒開箱",badge:`${kgCount()}/12`,html:kgPanelHTML("closet")}],xmClosetTab()),{def:(S.av||{}).kigu?(/^xm_/.test(S.av.kigu)?"xm":"kg"):jOn?"job":(CLOSET_GROUPS.find(g=>g.test(wear))||{}).id||(CLOSET_GROUPS.find(g=>g.test(wear))||{}).name})}
+    })).concat([{id:"kg",label:"🎁 盲盒開箱",badge:`${kgCount()}/12`,html:kgPanelHTML("closet")}],bdOpen()||bdAll()?[{id:"bd",label:"🐥 頭頂",badge:`${bdAll()}/13`,html:bdPanelHTML("closet")}]:[],xmClosetTab()),{def:(S.av||{}).kigu?(/^xm_/.test(S.av.kigu)?"xm":"kg"):jOn?"job":(CLOSET_GROUPS.find(g=>g.test(wear))||{}).id||(CLOSET_GROUPS.find(g=>g.test(wear))||{}).name})}
   </section>`;
 }
 function openOutfit(k){

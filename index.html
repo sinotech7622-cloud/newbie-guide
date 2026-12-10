@@ -112,7 +112,7 @@ html{background:#141a3c}
       return;
     }
     if(err){ show("網站開啟時發生問題，請按「重新整理」再試一次。","錯誤："+err); return; }
-    if(Date.now()-t0>30000){ show("網路太慢，網站還沒下載完。請確認網路後按「重新整理」。",""); return; }
+    if(Date.now()-t0>60000){ show("網路比較慢，還在下載中，請稍等。",""); return; }
     setTimeout(check,2000);
   }
   setTimeout(check,8000);
@@ -1293,6 +1293,19 @@ body.star-mode #hudFace{box-shadow:0 0 0 3px #FFD23F,0 0 14px #FFD23F}
 .sr-ontbl{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(-50%);width:calc(var(--iw)*var(--is)*1px);height:calc(var(--ih)*var(--is)*1px);display:block}
 .sr-ontbl svg{display:block;width:100%;height:100%}
 @media (max-width:640px){.sr-ontbl{width:calc(var(--iw)*var(--ism)*1px);height:calc(var(--ih)*var(--ism)*1px);bottom:calc(100% - 3px)}}
+.lvisit{position:absolute;top:-10px;right:-10px;z-index:22;width:28px;height:28px;padding:0;font-size:15px;line-height:24px;text-align:center;background:#2b2f6b;border:2px solid var(--gold,#f2c14e);border-radius:50%;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.lvisit:hover,.lvisit:focus-visible{transform:scale(1.12)}
+.lface .lav,.lface .lpet{cursor:pointer}
+.lbub{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);z-index:21;width:max-content;max-width:150px;padding:5px 8px;background:#fff;color:#1f2a5a;border:2px solid #1f2a5a;border-radius:8px;font-size:12px;line-height:1.35;white-space:normal;text-align:center;pointer-events:none;animation:lbubIn .18s ease-out}
+.lbub::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-top-color:#1f2a5a;border-bottom:0}
+.lbub.pet{left:auto;right:-6px;transform:translateY(-100%)}.lbub.pet::after{left:auto;right:14px}
+@keyframes lbubIn{from{opacity:0;transform:translate(-50%,-80%)}to{opacity:1;transform:translate(-50%,-100%)}}
+.lbub.pet{animation:none}
+.lpoke{animation:lpokeHop .6s steps(6)}
+@keyframes lpokeHop{0%,100%{transform:translateY(0)}30%{transform:translateY(-14%)}55%{transform:translateY(0)}75%{transform:translateY(-6%)}}
+.lheart{position:absolute;bottom:60%;color:#ff5c8a;font-size:13px;pointer-events:none;animation:lheartUp 1.2s ease-out forwards;text-shadow:0 1px 0 #fff}
+@keyframes lheartUp{from{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}to{opacity:0;transform:translateY(-34px) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.lpoke,.lheart,.lbub{animation:none}}
 @keyframes mvHop{0%,40%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(0) scale(1.08,.9)}22%{transform:translateY(-14%) scale(.95,1.06)}34%{transform:translateY(0) scale(1.06,.94)}}
 .mo-mo_sway .lav,.mo-k.mo-dz_karaoke .lav{animation:mvSway 1.6s ease-in-out infinite;transform-origin:50% 95%}
 /* 穿全身裝：手腳拆不開，每支舞改成各自不同的整身動作 */
@@ -2229,7 +2242,7 @@ body.tour-lock .mapframe{z-index:41}
 .hudcrown{display:inline-block;width:20px;height:20px;vertical-align:-3px;margin-right:4px}
 .lface{cursor:pointer;transition:transform .15s}
 .lface:hover,.lface:focus-visible{transform:translateY(-3px);outline:none}
-.lface:hover::after,.lface:focus-visible::after{content:"🏠 拜訪";position:absolute;left:50%;top:-12px;transform:translateX(-50%);font-family:var(--pixel);font-size:12px;background:var(--gold);color:#2B1B00;padding:1px 6px;border-radius:3px;white-space:nowrap;z-index:2}
+.lface:hover::after,.lface:focus-visible::after{content:"點我打招呼";position:absolute;left:50%;top:-12px;transform:translateX(-50%);font-family:var(--pixel);font-size:12px;background:var(--gold);color:#2B1B00;padding:1px 6px;border-radius:3px;white-space:nowrap;z-index:2}
 .lface{position:relative;width:96px;height:96px;margin:6px auto 8px;background:#8FD3F0;border:3px solid #fff;border-radius:4px;padding:4px}
 .lav{display:block;width:100%;height:100%}
 .lwep{position:absolute;left:-12px;bottom:-10px;width:40px;height:40px;background:#8FD3F0;border:3px solid #fff;border-radius:4px;padding:2px}
@@ -4057,6 +4070,8 @@ function navPal(av){
   Object.entries(NAV.hpal).forEach(([ch,[hex,role]])=>{ pal[ch]=recolor(hex,role); });
   return pal;
 }
+const ACC64={"sa_xmbeanie":[".........._____________________kkkkk______________________......", "..........____________________kWWWWWk_____________________......", "..........____________________kWWWWWk_____________________......", "..........______________kkkkkkkWWWWWkkkkkkk_______________......", "..........___________kkkRRRRRRkWWWWWkRRRRRRkkk____________......", "..........________kkkggggggggggkkkkkggggggggggkkk_________......", ".........._______kgggggggggggggggggggggggggggggggk________......", ".........._____kkRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRkk______......", "..........____kWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWk_____......", "..........____kRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRk_____......", "..........___kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk____......", ".............kggggggggggggggggggggggggggggggggggggggggk.........", ".............kWWRWWWRWWWRWWWRWWWRWWWRWWWRWWWRWWWRWWWRWk.........", ".............kkRWWWRWWWRWWWRWWWRWWWRWWWRWWWRWWWRWWWRWkk.........", "...............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk...........", "................................................................"],"sa_santahat": ["............................kkkkkkkkkkkkkkkkkkkkkkkkk...........", ".........................kkkRRRRRRRRRRRRRRRRRRRRRRRRRk..........", "......................kkkRRRRRRRRRRRRRRRRRRRRRRRRRRRRRkk........", ".....................kRRRRRRRRRRRRRRRRRRRRRRRkRRRRRRRRRRk.......", "...................kkRRRRWWRRRRRRRRRRRRRRRRRRRkkkkRRRRRRk.......", "..................kRRRRRWWRRRRRRRRRRRRRRRRRRRRRRRkkkRRRRRk......", ".................kRRRRRWRRRRRRRRRRRRRRRRRRRRRRRRRRkkkRRRRk......", ".................kRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRk..kRRRRRk.....", "................kRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRk..kRRRRk.....", "................kRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRk...kRRRk.....", "...............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk..kkkkk.....", "...............kWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWk.kWWWWk....", ".............kkWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWkWWWWWWk...", ".............kkWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWkWWWWWWk...", "...............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.kWWWWWk...", "......................................................kWWWWWk...", "......................................................kWWWWWk...", ".......................................................kkkkk....", "................................................................"]};   // 新頭身專用的配件點陣（64 格，直接貼）
+function navAcc(g,id){ const r=ACC64[id]; if(r){ r.forEach((row,y)=>{ for(let x=0;x<row.length;x++){ const c=row[x]; if(c!=="."&&y<64) g[y][x]=c==="_"?".":c; } }); return true; } return false; }
 function navOverlay16(g,rows,mode){                      // 舊的 16 格帽子／配件／披風，對位到新頭、新身體
   const put=(x,y,c)=>{ if(x<0||y<0||x>63||y>63) return; if(mode==="under"&&g[y][x]!==".") return; g[y][x]=c; };
   const list=Array.isArray(rows)?rows.map((r,i)=>[i,r]):Object.entries(rows||{}).map(([i,r])=>[+i,r]);
@@ -4155,7 +4170,7 @@ function avNew(av,pose){
   else if(J&&J.cape&&!(jobOut&&B)) navOverlay16(g,JOB_CAPE[J.tier-1],"under");   // 2) 披風在身體後面
   navPaste(g,NAV.head[av.hair]||NAV.head.short);            // 3) 頭（含髮型）疊在身體上
   const hat=J&&J.hat&&JA?JA.hat[J.tier-1]:null;             // 4) 帽子／配件
-  if(hat) navOverlay16(g,hat,"over"); else if(av.acc&&ACC[av.acc]&&ACC[av.acc].rows) navOverlay16(g,ACC[av.acc].rows,"over");
+  if(hat) navOverlay16(g,hat,"over"); else if(av.acc&&navAcc(g,av.acc)){} else if(av.acc&&ACC[av.acc]&&ACC[av.acc].rows) navOverlay16(g,ACC[av.acc].rows,"over");
   if(P) navPaste(g,P.up);                                   // 5) 舉起的手畫在頭的上層
   const pal=Object.assign({},avatarParts(av).pal,navPal(av));
   return {rows:g.map(r=>r.join("")),pal,posed:!!P};
@@ -10069,7 +10084,40 @@ $("#placeBack").addEventListener("click",showMap);
 function loungeCard(p,champion){
   try{ return loungeCardInner(p,champion); }catch(e){ return ""; }
 }
+const LC_P={};                                              // 名片上的人（點照片互動用）
+function loungePoke(face,isPet){
+  const p=LC_P[face.dataset.visit]; if(!p) return;
+  const me=p.code===myCode().toUpperCase(), name=p.name||"新人冒險者";
+  face.querySelectorAll(".lbub").forEach(x=>x.remove()); clearTimeout(face._pokeT);
+  const calm=(()=>{ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches||document.body.classList.contains("fxoff"); }catch(e){ return false; } })();
+  let line="";
+  if(isPet&&p.pet&&PETS[p.pet.type]){
+    const el=face.querySelector(".lpet"), pn=p.pet.name||PETS[p.pet.type].name;
+    line=`${pn}：${PET_PLAY[p.pet.type]||"（開心地蹭蹭你）"}`;
+    if(el&&!calm){ el.classList.remove("lpoke"); void el.offsetWidth; el.classList.add("lpoke");
+      for(let i=0;i<3;i++){ const h=document.createElement("span"); h.className="lheart"; h.textContent="♥"; h.style.cssText=`left:${20+i*30}%;animation-delay:${i*.15}s`; el.appendChild(h); setTimeout(()=>h.remove(),1400); } }
+    Sound.sfx("select");
+  } else {
+    const lv=+p.level||1, L=me?["這是我的名片！","今天也要加油！","去溫暖的家看看吧～"]:[`嗨～我是${name}！`,"歡迎來我家玩！",`我是 LV ${lv} 的冒險者`,"一起加油吧！","有空來串門子喔～"];
+    if(p.msg&&!me) L.push(p.msg,p.msg);
+    line=L[Math.floor(Math.random()*L.length)];
+    if(line===face.dataset.lastLine&&L.length>1) line=L[(L.indexOf(line)+1)%L.length];
+    face.dataset.lastLine=line;
+    const lav=face.querySelector(".lav");
+    if(lav&&!calm&&!face.dataset.poking){
+      const MOS=["mo_wave","dz_cheer","mo_hop"], mo=MOS[Math.floor(Math.random()*MOS.length)], av=Object.assign({},p.av||AV_DEFAULT,{mo}), fr=nvFramesHTML(av,mo);
+      if(fr){ const keep=lav.innerHTML, add=["mo-on","mo-fr"].filter(c=>!face.classList.contains(c)), D=NVFR_DEF[mo];
+        face.dataset.poking="1"; lav.innerHTML=fr; add.forEach(c=>face.classList.add(c)); face.style.setProperty("--md","0s");
+        setTimeout(()=>{ lav.innerHTML=keep; add.forEach(c=>face.classList.remove(c)); delete face.dataset.poking; },D.f.length*D.ms*2); }
+      else { lav.classList.remove("lpoke"); void lav.offsetWidth; lav.classList.add("lpoke"); }
+    }
+    Sound.sfx("blip");
+  }
+  const b=document.createElement("span"); b.className="lbub"+(isPet?" pet":""); b.setAttribute("role","status"); b.textContent=line; face.appendChild(b);
+  face._pokeT=setTimeout(()=>b.remove(),3200);
+}
 function loungeCardInner(p,champion){
+  LC_P[p.code]=p;
   const crown=p.code===champion;
   const liked=!!(S.likes&&S.likes[p.code]);
   const me=p.code===myCode().toUpperCase();
@@ -10083,7 +10131,8 @@ function loungeCardInner(p,champion){
   const jj=p.av&&jobById(p.av.job);
   return `<article class="lcard${crown?" champ":""}${p.online?" on":""}${jj?" hasjob":""}${jj&&+p.av.jt===2?" job2":""}"${jj?` style="--jc:${jj.color}"`:""}>
     ${crown?`<span class="crown" aria-label="人氣王">${spriteSVG("crown")}</span>`:""}
-    <div class="lface${p.pet?" hasp":""}${moCls(p.av,p.code).cls}"${moCls(p.av,p.code).style} role="button" tabindex="0" data-visit="${esc(p.code)}" title="${me?"回到自己的家":"拜訪"+esc(p.name||"")+"的家"}">
+    <div class="lface${p.pet?" hasp":""}${moCls(p.av,p.code).cls}"${moCls(p.av,p.code).style} role="button" tabindex="0" data-visit="${esc(p.code)}" title="點人物或寵物打招呼；點 🏠 ${me?"回到自己的家":"拜訪"+esc(p.name||"")+"的家"}">
+      <button class="lvisit" type="button" data-visit="${esc(p.code)}" aria-label="${me?"回到自己的家":"拜訪"+esc(p.name||"")+"的家"}" title="${me?"回到自己的家":"拜訪"+esc(p.name||"")+"的家"}">🏠</button>
       ${moLavHTML(p.av||AV_DEFAULT)}
       ${p.pet?`<span class="lpet" aria-hidden="true">${moPetFx(p.av,"back")}${petSVG(p.pet,(+p.level||1)>=4?"adult":"baby")}${moPetFx(p.av,"front")}</span>`:""}
     </div>
@@ -11807,7 +11856,7 @@ function renderPlaceInner(greet){
   if(pl.id==="lounge"){
     $("#plHostFace").innerHTML=avatarSVGFit(S.av);
     $("#plHostName").textContent=dispName();
-    if(greet) typeInto($("#plSay"),"來交誼廳看看大家的角色和寵物吧！點人像可以去他家拜訪，幫喜歡的人按讚，按讚最多的人會戴上皇冠。");
+    if(greet) typeInto($("#plSay"),"來交誼廳看看大家的角色和寵物吧！點照片裡的人或寵物可以打招呼，點右上角 🏠 去他家拜訪，幫喜歡的人按讚，按讚最多的人會戴上皇冠。");
     if(greet||LG_SEEN_BASE===null) lgEnter();
     renderLounge($("#placeBody"),!!greet);
     if(!greet&&loungeTimer) return;                    // 只是重畫畫面：不用重新送上線紀錄與重設計時器
@@ -11966,6 +12015,8 @@ $("#placeBody").addEventListener("click",async e=>{
   const t=e.target;
   const td=t.closest("[data-trade]");
   if(td){ td.disabled=true; await doTrade(td.dataset.trade,td.dataset.tid,td.dataset.n); return; }
+  const lp=!t.closest(".lvisit")&&t.closest(".lface .lav, .lface .lpet");   // 點名片照片裡的人物／寵物：互動
+  if(lp){ const face=lp.closest(".lface"); if(face&&face.dataset.visit&&face.closest(".lcard:not(.nocard)")&&!face.closest(".sppick")){ loungePoke(face,lp.classList.contains("lpet")); return; } }
   const vs=t.closest("[data-visit]");
   if(vs){ openVisit(vs.dataset.visit); return; }
   const lk=t.closest("[data-like]");
@@ -15127,7 +15178,7 @@ KIGU.forEach(k=>{ DECO_SPR["d_zf_"+k.z]=Array(20).fill(".".repeat(16)); SHOP.flo
 DECO_SPR.d_zdcase=Array(26).fill(".".repeat(40)); SHOP.floor.items.push(["d_zdcase","生肖展示櫃",0]); JOB_SHOP.add("d_zdcase");
 /* ---- 🎅 村長的聖誕禮物：12/1～12/25 村長穿聖誕裝隨機出現，一次送 1 款（不重複），13 款收齊直接送麋鹿雪橇 ---- */
 const XM_A={"deco": {"d_xmginger": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAWCAYAAADafVyIAAABjklEQVR4XmNgIAF4KfP8J0E5aQBk+P+/X//TxBKY4SALqG4JsuGzorRItoQJX0CBDN966yVYyexYUxQaJE5McOG0AJvhIPC0/CxDwxUmsIXEWMKIzQfohvu9FgIr2yT6DkN56uLTDN5q4mDxbXe/YJjHgq4DZjgsSHAZvDfTAKIV6hMQ8FYT/49uCYqN6IanVohCwr3jNcE0DfIJ1BIUn8AtwOZyYoD/1zqwso3cTWAaFmQwn4AtINdwXADZEkbkCKU2AEU+3Acgw0HJbmepK9ge9+7dZLMnbbwET1VwC+YpGTBc0P3H4J6vwHBy6xEGc28bsKKdEx/g9Rg29QaXmRiS7l0AxwMiDu58ZthZbM0goPIExcAPd2TAGh48/oQiriDLB3YQNvXuvUcZvFV4wRbAc/JLN1uwATCXg2gYGwRABiJjGMCmHmYWCMAtEN91mGpxjGwWRhxgA6AgQgbivcwML4v/goMIl3pYHJDlA5Dh+ACyD5hgRS5yuFEKYGaBzGb89vM/7epZ5EimFQAAWKf4hJRwmOEAAAAASUVORK5CYII=", "d_xmgifts": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAASCAYAAABIB77kAAABO0lEQVR4XmNkIAIoyyv8P2bQAVZpdaECTCPz7z58wEiEMWDAREghyDJki5ABzHKYGmIAXpeBDIrZdB3FnKy6jWD+tCZ/MH36+kMwfbPcgyifEvQhtQGGhSBfkRJEpAKUIAVZxFOgBTbjy4RrKImDEADFJzGJB2whuo9AlsIsJCUOQQBmKcxMdEewgCSOqsmgemDbJwZ3qE+JBXc2y4OVqvgygFM1Mh/ZUhZCBsJSITpAF1fxfQi3BAZAYsghCLKYEasPGRgY3L34wIp3bvsEN+DUy3dgduHHb+BgxwYuOH8FCxvs5YZLfzj/DMxmOfhhEGQLWgNwHMKCDxtAlYMEMwM0y5ADyI5DWCokBYASEcFUigsgJwpkgDfREFNbUBvQvfAGByksf6ECSALBLscAz1sYwJkfLATLe+gAAP+xjNZF7XVEAAAAAElFTkSuQmCC", "d_xmglobe": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAYCAYAAAD6S912AAABNklEQVR4XmNkwAKU5RX+g4R3Xb6PTZrBTVcRLH734QNGdAUYAiDDcBmEDkAGoxvKhKwIZNidB5iuUnrgAMboAGQxzDcwADcQZti9z5i+NNjLzXBP4QCKhBIvhItuKNhAZG/CFMIAjB801xvFQGSLkQ1lQVaF1XUTUA0iBJhIiQSQK9F9AAMwV6JECjoAGbBz2ycUYUIuxmogsivcvfgI+RIFYDUQFJbokQACMNfC5LB5H6+X0QG6a7FFIoqBIBthGNlF2ACyOmQAznqwmIZ5gVDAw8CFgq1gJsilsGyIkg7RFVIEQK4kFyDnZ5IihRiA4mUVBUg5Byu+cOUKWOzCykWskbKUk7QEjA6iv38Cl41U9zIjuBzcLE9M8BAEKr4PaRQpJ8PeE7SdWMB4QkMPXMNRC1A9UgBg16tUUss/dQAAAABJRU5ErkJggg==", "d_xmfire": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAcCAYAAAAAwr0iAAABzUlEQVR4XmNgIAEoyyv8//8w6v//v1//g9jIWkH8F642GOKEABMhBRhAZjaGEMhyngItBncvPgYQje44fICFFMXoAJ9eYs1lXFFihRKU9AYsl259oLedKID0NEBlwAiLq3RpPgZtCQGw8V5rD8Kt6bbWh4sjg6svPhAtjmzetmB7sDF5Zx+BaZa7Dx/AHQEDL91sqepPgwnecPPakEwG2c2C7isQMObmw/AtNgAKBeLEeeDK0PXAHQALfjD4/A+uAVmclGAHAWzq4eY9/QRWg5EIjZEspwaoskX4HhuAhwAsaAgFP/HBjh3gjAIQAAXPWXR9XyHi6IDY6Gg7/AU1OmBmQaMAJRFiAwsfvGFgAGFsgAjxLgsVvDGJNRdQEyAHObbow5oLUIIXiy+PF4gwWE7AESpoAFv0gQGuXEAuADmKHICRC2AAV2qHAWJDgZA5KGkAa3ChRQE2n8LEsDkKZiZGriE2F+ADV447MHxeeQWvGkJgaOUC5ODnDdcBew5EI4cCejRQLReQkspJUUtULiBkIHoogAAsJKieC2DBjg6wOQIECOUCktuEsLjHBvDJ4QJE5YKOI38Q+o9cIJSzUABZdQEKwFXjEQkI5QIAp6zxUveLhSMAAAAASUVORK5CYII="}, "dims": {"d_xmginger": [24, 22], "d_xmgifts": [28, 18], "d_xmglobe": [20, 24], "d_xmfire": [32, 28], "d_xmsleigh": [78, 42]}, "sleigh": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAE4AAAAqCAYAAAAdz21RAAAAr0lEQVR4Xu3YsQnCQBiG4VNsbAQnUHAIN7FxPhs3cQhBJxBsLJUTBE1Ior9FAvc8C1x472tyKQEA9GrU6+kDslos702fczyfap2ES+kZbTedNV7j9natxRsP6NJ70RUty1Griyx6ca9o6/2889IOm8vH8opd3DdLq3pf3qQzdQHymn5V7OL+JVyQcEHCBQkXJFyQcEHCBQkXJFyQcEFF/6vmd7Y2bW90AAAAAACD9wCeuSKoyzFUXgAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAE4AAAAqCAYAAAAdz21RAAADBUlEQVR4Xu2Zv2sUQRTHx3AWggQFsbwkmAORYCUINoKFhRARC5trYqEIFpE0/gfCNQcpFImNjY2FiKCFhWAjCVjJcU2UmMZCBDWIVwg5ebO+vbdv38zO7d56s+x84Li9uc3e5bPf+fHmlAoEAoFAwMa5xSNDeOA5eMzbAwSQs/mgqR8oCo9pe5AWMWMS0V2bVWvdvfhtOH738ceBIE6AJw1TSLtvQEhcSFRBpAmCj4cFP6LypMYs3i1pCvG9MwvH1Pudb7VOaIMnaeXiKZaGfpwuEAbUXRoQi4M0paUpBW297a+V71qTRi9HTNKQpdbx+Dik7d+sKknrvPySukFUXkCpxrOFJaW2lfq5epn4eC66CWkbIVYO5y9dEcUFRjSSSTPz+HW/1ssPjrFWpQRpaWau37mXan37Sh7jyubE3PyQPsr+vCLoyoFWC3qyELi60yu1q4KwJ4dmE5/cHuypT7ufvdyRSXwpEGgTZ6Lo5oAkDfFVXqLkAl609vXzjVsH9fOjh3/080qLl2KUqCxDgZhgF6Eo7ezTo/EFt659j48hhe25+aFvyUuJy8OoVIsE0tc2eZI0ACRK8vJ8NxNFb0Sqq0r1ahFsMzIXB7Jo8qbN4vKuTjwFh46JJI5z+s2vuKnbaCp1smlNCwozdVcfydwdAaRKwrZk+XDhsP47l7RJ0G7qK9bE2UovfM8kcNxFcxVkUeLKAQZx+GcR13pVOm9caVUkkbhoBuwPYae3t76hbq/e1P/T/fUN/YyvpTbc7JzEDoo3E8Ty6OdRjrWrupC3PIPlAKzP+KwFVKHbWot8qGNdxNAuXhcyEwdS8EcauiGAbeNIg3UbXXjaUucjtPzLFMeBcTDPL/t6sXt3X7U72fL6g9/eeeM1s9N+XNno5A3MA/G04dKAsROXFy2nI6cOwG5run6U1vLus+n6kjSjOFhSUPhrwOUcjos8SRx0c2wvWpxP6vr/LXFZX9gVKrEMXK4PN0+8w3w/TdpfcznHBE4UVQWGjKltS7vcWV8pY7ioDX8Bc7i8Yx8ateYAAAAASUVORK5CYII="], "sack": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAABCElEQVR4XmNkIAIoyyv85ynQAqvcue0TmHb34gPTXyZcY7j78AEjzBgWdPNAmtHFSAEoBoIMO6omA9Yv3svM8LL4L5htfesJ0WYyEaNyWbMXMcrAgCgDSQFUNxAjUnCBWcIKYKmHsRAVX2q3gWnkGAYBeHSDACyGl3JCkgQhEP0dkoSQDYUbCDIMFvj/244QMgvimiobMB1Vuw1uKNhAZMPIBTBDyYqU+/ce4bSXkVTXgQxTVJKD08gA5EqsLsTnApBhIAAzFB1gNRCmiRxAVhjCADZXMoHSEMjvuAAu78PEYb4hOpZxeR+XONjLhFxJCGAkbBiAZT1iiytYUGHNesiAkMHYDIIBALNrbqACePenAAAAAElFTkSuQmCC", "box": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAQCAYAAAAbBi9cAAAAcUlEQVR4XmNgoCVQllf4D8LoduASxwpAiv9fsgdjZMNwicMAIzabQeDOZnkwreL7ECsfHTB+igrA8AIy4K14D+Z+7hDEG5pMeGVJAIPPIBbDoxcYjqrJ4PQELwMzWO7b6zc41VjfejIIvTb4AnsYuwgA4nIr/nF+bV0AAAAASUVORK5CYII="};
-Object.assign(ACC,{"sa_xmbeanie": {"name": "紅綠毛線帽", "rows": ["................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................"], "img": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAKCAYAAADVTVykAAAAkklEQVR4XmNkIBMoyyv8R9Z69+EDRjKNIh2ALEcH6A4iFjARqxAXuPfkPUVGsBCjG5vvkC1WUVAEG0NOtOCNN5CBW1W0wYZfeP+ewUBQEO5eQnwQ8L5zlWDawOkAkOU8BVrEBBBe8GXCNbyOwOoASnyOHjLEhgQKgKXyu4/fgRM7pTS+HEJxLqAU4MwFsJRNawAAXWCX/2HqoU4AAAAASUVORK5CYII=", "box": [0, 0, 32, 32]}, "sa_xmscarf": {"name": "雪花圍巾", "rows": ["................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................"], "img": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAArElEQVR4XmNgGAWjYBSMglEwCkbBKBgFAwwY8dmvLK/wnxruu/vwAU57WAhZkLPlClhJgQ43w4QrX1GUEyM2xUcHrxVMeGWhAGYRiCZVjBAgGAXqnTsImYEX3Cz3wBsFBB1ArO2gqEKOEuSgJzsN4NOIDqb46PxngKYXGCBGP1FpgBSAnE6IAQRzASlg99UnDLuvkqKDigBUZoAAMk1F44kDsIKLWgXYKKALAAAdIEhikyLK7gAAAABJRU5ErkJggg==", "box": [0, 0, 32, 32]}, "sa_xmmuff": {"name": "毛茸茸耳罩", "rows": ["................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................"], "img": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA20lEQVR4XmNkIBIckoj+T6RSMLB7sZSRFPU4AchiUi0HAXL1oQByLEYHZJtBtkYsAJ9ZTFSJJ2oDavoeBnCZOeAhMOqA0RDAKC6V5RVQity7Dx9QVKSSZB5I8f8LTxC4f8d/dANIAWDz+negmIluHjwNgCTubDzCwKAvjWLHnYIZGL4gBoDNK5iBqlRfmgFkB7IjMBPhxacQTfuvEGMPcQBmFsxsJIA9F1DTchjAYSYLihdoYTEywGI+PARAqV1lQgZGkILEyMkJxJo3uLLhKBgFo2AUjIJRMBAAABktdqprMS6+AAAAAElFTkSuQmCC", "box": [0, 0, 32, 32]}});
+Object.assign(ACC,{"sa_xmbeanie": {"name": "紅綠毛線帽", "rows": ["................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................"]}, "sa_xmscarf": {"name": "雪花圍巾", "rows": ["................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................"], "img": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAArElEQVR4XmNgGAWjYBSMglEwCkbBKBgFAwwY8dmvLK/wnxruu/vwAU57WAhZkLPlClhJgQ43w4QrX1GUEyM2xUcHrxVMeGWhAGYRiCZVjBAgGAXqnTsImYEX3Cz3wBsFBB1ArO2gqEKOEuSgJzsN4NOIDqb46PxngKYXGCBGP1FpgBSAnE6IAQRzASlg99UnDLuvkqKDigBUZoAAMk1F44kDsIKLWgXYKKALAAAdIEhikyLK7gAAAABJRU5ErkJggg==", "box": [0, 0, 32, 32]}, "sa_xmmuff": {"name": "毛茸茸耳罩", "rows": ["................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................"], "img": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA20lEQVR4XmNkIBIckoj+T6RSMLB7sZSRFPU4AchiUi0HAXL1oQByLEYHZJtBtkYsAJ9ZTFSJJ2oDavoeBnCZOeAhMOqA0RDAKC6V5RVQity7Dx9QVKSSZB5I8f8LTxC4f8d/dANIAWDz+negmIluHjwNgCTubDzCwKAvjWLHnYIZGL4gBoDNK5iBqlRfmgFkB7IjMBPhxacQTfuvEGMPcQBmFsxsJIA9F1DTchjAYSYLihdoYTEywGI+PARAqV1lQgZGkILEyMkJxJo3uLLhKBgFo2AUjIJRMBAAABktdqprMS6+AAAAAElFTkSuQmCC", "box": [0, 0, 32, 32]}});
 if(ACC.sa_xmbeanie) ACC.sa_xmbeanie.box=[0,0,32,10];
 Object.assign(PET_GEAR,{"pg_xmhat": {"name": "寵物聖誕帽", "slot": "head", "rows": ["..........KK.", ".........KWWK", ".......KKKWWK", "......KRRRKK.", ".....KRRRRK..", "....KRRRRRRK.", "..KKKKKKKKKKK", ".KWWWWWWWWWWK", ".KWSWSWSWSWSK", ".KKKKKKKKKKKK"]}, "pg_xmsweater": {"name": "寵物小毛衣", "slot": "neck", "rows": ["KKKKKKKKKKKKK", "KWRWRWRWRWRWK", "KGGGGGGGGGGGK", "KGWGGGWGGGWGK", "KGGGWGGGWGGGK", "KRRRRRRRRRRRK", ".KGGGGGGGGGK.", "..KKKKKKKKK.."]}, "pg_xmbell": {"name": "鈴鐺項圈", "slot": "neck", "rows": ["KKKKKKKKKKK", "KRRGRRRGRRK", ".KKKKKKKKK.", "...KYYYK...", "..KYYWYYK..", "..KYYYYYK..", "...KKYKK..."]}});
 const XM_ITEMS=[
@@ -15411,7 +15462,7 @@ function nvParts(av){                                        // 拆零件；不�
   if(J&&J.cape) cape=navCapeFit(J.job,B.map(r=>r.split("")));
   const ov=Array.from({length:64},()=>Array(64).fill("."));
   const hat=J&&J.hat&&JA?JA.hat[J.tier-1]:null;
-  if(hat) navOverlay16(ov,hat,"over"); else if(m&&m.rows) navOverlay16(ov,m.rows,"over");
+  if(hat) navOverlay16(ov,hat,"over"); else if(navAcc(ov,av.acc)){} else if(m&&m.rows) navOverlay16(ov,m.rows,"over");
   const head=(NAV.head[av.hair]||NAV.head.short).map(r=>r.split(""));
   const hp=NAV.hpal, skin=Object.keys(hp).find(c=>hp[c][1]==="skin"), ol=Object.keys(hp).find(c=>hp[c][1]==="ol");
   return {body:P.b,arms,cape,ov,head,skin,ol,pal:avNew(av).pal};

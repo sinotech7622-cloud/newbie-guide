@@ -15362,7 +15362,7 @@ const xgGame=(()=>{
         <div class="body"><div class="xghud"><span>分數 <b id="xgScore">0</b></span><span id="xgHearts">❤️❤️❤️</span><span>剩 <b id="xgTime">${XG_SEC}</b> 秒</span></div>
         <div class="xgstage"><canvas id="xgCv" width="${W}" height="${H}" aria-label="接禮物遊戲畫面：用左右方向鍵或拖曳移動麻袋"></canvas><div class="xgov" id="xgOv"></div></div>
         <div class="xgctl"><button class="act ghost" type="button" data-xgmove="-1" aria-label="往左">◀</button><button class="act ghost" type="button" data-xgmove="1" aria-label="往右">▶</button></div>
-        <p class="ahint">電腦：← → 方向鍵；手機：在畫面上左右拖曳，或按住 ◀ ▶。</p></div></div></dialog>`);
+        <p class="ahint">電腦：← → 方向鍵（或 A / D）；手機：在畫面上左右拖曳，或按住 ◀ ▶。</p></div></div></dialog>`);
       d=$("#xgDlg");
       d.addEventListener("close",()=>{ stop(); if(xgGame.pending){ const st=xgGame.pending; xgGame.pending=null; setTimeout(()=>xmShow(st),200); } try{ const c=$("#xgCard"); if(c) c.outerHTML=xgCardHTML(); xmRefresh(); }catch(e){} });
       d.addEventListener("click",e=>{ if(e.target.closest("[data-close]")){ d.close(); return; } if(e.target.closest("[data-xgstart]")) start(); });
@@ -15373,8 +15373,10 @@ const xgGame=(()=>{
       const pos=e=>{ const r=cv.getBoundingClientRect(); tx=Math.max(24,Math.min(W-24,(e.clientX-r.left)/r.width*W)); };
       cv.addEventListener("pointerdown",e=>{ pos(e); cv.setPointerCapture&&cv.setPointerCapture(e.pointerId); });
       cv.addEventListener("pointermove",e=>{ if(e.buttons||e.pointerType==="touch") pos(e); });
-      d.addEventListener("keydown",e=>{ if(e.key==="ArrowLeft"||e.key==="ArrowRight"){ keys[e.key]=1; e.preventDefault(); } });
-      d.addEventListener("keyup",e=>{ delete keys[e.key]; });
+      const K={ArrowLeft:"ArrowLeft",ArrowRight:"ArrowRight",Left:"ArrowLeft",Right:"ArrowRight",a:"ArrowLeft",A:"ArrowLeft",d:"ArrowRight",D:"ArrowRight"};
+      document.addEventListener("keydown",e=>{ const k=K[e.key]; if(!k||!d.open) return; keys[k]=1; e.preventDefault(); e.stopPropagation(); },true);
+      document.addEventListener("keyup",e=>{ const k=K[e.key]; if(k) delete keys[k]; },true);
+      window.addEventListener("blur",()=>{ keys={}; hold=0; });
     }
     return d;
   }
@@ -15384,7 +15386,7 @@ const xgGame=(()=>{
     ov.hidden=false; draw();
   }
   function open(){ if(!xgOn()){ toast("聖誕小遊戲只在 12 月開放喔！"); return; } const d=dlg(); score=0; hearts=3; t=0; items=[]; hud(); if(!d.open) d.showModal(); intro(); }
-  function start(){ $("#xgOv").hidden=true; score=0; hearts=3; t=0; spawn=.6; items=[]; px=tx=W/2; sleighX=-80; ended=false; run=true; last=performance.now(); hud(); sfx("select"); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); cv.focus&&cv.focus(); }
+  function start(){ const fb=$("#xgDlg .xgstage"); if(fb){ fb.tabIndex=-1; try{ fb.focus({preventScroll:true}); }catch(e){} } $("#xgOv").hidden=true; score=0; hearts=3; t=0; spawn=.6; items=[]; px=tx=W/2; sleighX=-80; ended=false; run=true; last=performance.now(); hud(); sfx("select"); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); cv.focus&&cv.focus(); }
   function stop(){ run=false; cancelAnimationFrame(raf); keys={}; hold=0; }
   function hud(){ const a=$("#xgScore"), h=$("#xgHearts"), tm=$("#xgTime"); if(a) a.textContent=score; if(h) h.textContent="❤️".repeat(Math.max(0,hearts))+"🤍".repeat(3-Math.max(0,hearts)); if(tm) tm.textContent=Math.max(0,Math.ceil(XG_SEC-t)); }
   function loop(now){
@@ -15392,7 +15394,7 @@ const xgGame=(()=>{
     const dt=Math.min(.05,(now-last)/1000); last=now; t+=dt;
     const k=Math.min(1,t/XG_SEC), sp=95+105*k;                       // 越後面掉越快
     const dir=(keys.ArrowLeft?-1:0)+(keys.ArrowRight?1:0)+hold;
-    if(dir){ tx=Math.max(24,Math.min(W-24,px+dir*260*dt*1.6)); }
+    if(dir){ tx=Math.max(24,Math.min(W-24,tx+dir*300*dt)); }
     px+=(tx-px)*Math.min(1,dt*14);
     sleighX+=dt*90; if(sleighX>W+90) sleighX=-90;
     spawn-=dt;
@@ -15445,7 +15447,7 @@ const xgGame=(()=>{
     ov.innerHTML=`<h4>${score} 分${hearts<=0?"（愛心用完了）":""}</h4><p>${esc(msg)}</p><div class="vsactrow" style="justify-content:center">${xgGame.pending?`<button class="act" type="button" data-close>收下禮物</button>`:""}<button class="act ${xgGame.pending?"ghost":""}" type="button" data-xgstart>再玩一次</button></div>`;
     ov.hidden=false;
   }
-  return {open,pending:null};
+  return {open,pending:null,get x(){ return px; }};
 })();
 document.addEventListener("click",e=>{ if(e.target.closest("[data-xgopen]")){ if(touristBlock&&0){} xgGame.open(); } });
 function xmPanelHTML(){

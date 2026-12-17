@@ -1306,6 +1306,14 @@ body.star-mode #hudFace{box-shadow:0 0 0 3px #FFD23F,0 0 14px #FFD23F}
 .lheart{position:absolute;bottom:60%;color:#ff5c8a;font-size:13px;pointer-events:none;animation:lheartUp 1.2s ease-out forwards;text-shadow:0 1px 0 #fff}
 @keyframes lheartUp{from{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}to{opacity:0;transform:translateY(-34px) scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.lpoke,.lheart,.lbub{animation:none}}
+.xgwrap{max-width:380px}
+.xghud{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:14px}
+.xgstage{position:relative;width:100%;max-width:300px;margin:0 auto;aspect-ratio:300/380}
+.xgstage canvas{display:block;width:100%;height:100%;image-rendering:pixelated;border:3px solid #fff;border-radius:6px;touch-action:none;background:#1B2350}
+.xgov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;text-align:center;background:rgba(18,22,60,.82);color:#fff;border-radius:6px}
+.xgov[hidden]{display:none}.xgov h4{margin:0;font-size:22px}.xgov p{margin:0}
+.xgctl{display:flex;justify-content:center;gap:24px;margin:8px 0 2px}.xgctl .act{min-width:72px;font-size:20px;touch-action:none;user-select:none}
+.xgcard{border-color:#E8453C}
 @keyframes mvHop{0%,40%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(0) scale(1.08,.9)}22%{transform:translateY(-14%) scale(.95,1.06)}34%{transform:translateY(0) scale(1.06,.94)}}
 .mo-mo_sway .lav,.mo-k.mo-dz_karaoke .lav{animation:mvSway 1.6s ease-in-out infinite;transform-origin:50% 95%}
 /* 穿全身裝：手腳拆不開，每支舞改成各自不同的整身動作 */
@@ -10759,8 +10767,10 @@ function injectMiniGame(){
   const pl=curPlace, gs=pl?Object.keys(MG).filter(k=>MG[k].place===pl.id):[]; if(!gs.length) return;
   const body=$("#placeBody"); if(!body) return;
   const old=$("#mgCard"); if(old) old.remove();
+  const ox=$("#xgCard"); if(ox) ox.remove();
   const ref=$("#npcGift");
-  if(ref) ref.insertAdjacentHTML("afterend",mgCardHTML(gs)); else body.insertAdjacentHTML("afterbegin",mgCardHTML(gs));
+  const xg=pl.id==="home"?xgCardHTML():"";
+  if(ref) ref.insertAdjacentHTML("afterend",xg+mgCardHTML(gs)); else body.insertAdjacentHTML("afterbegin",xg+mgCardHTML(gs));
 }
 const mgGame=(()=>{
   let kind="", T=null, B=null, raf=0, cv=null, cx=null, paused=false;
@@ -15312,7 +15322,7 @@ function xmRender(){
   const st=XM_STEPS[XM_I], body=$("#xmBody"); if(!body) return;
   const face=`<span class="xmface" aria-hidden="true">${xmChiefFace()}</span>`, line=t=>`<div class="xmtop">${face}<p class="say">${esc(t)}</p></div>`;
   if(!XM_OPEN&&st&&st.k!=="greet"){                        // 先出場：禮物盒
-    const lead=st.k==="sleigh"?"「呵呵呵，聖誕快樂！你把 13 份禮物都收齊了，我特地把雪橇開過來了！」":"「呵呵呵，聖誕快樂！今天巡田的時候順路經過，這份禮物是給你的，打開看看吧！」";
+    const lead=st.k==="sleigh"?"「呵呵呵，聖誕快樂！你把 13 份禮物都收齊了，我特地把雪橇開過來了！」":st.src==="game"?"「接得真好！這份禮物是你幫我從天上接回來的，送給你！」":st.src==="mercy"?"「呵呵呵，看你這麼努力接禮物，這份就送給你吧！」":"「呵呵呵，聖誕快樂！今天巡田的時候順路經過，這份禮物是給你的，打開看看吧！」";
     body.innerHTML=`${line(lead)}<div class="xmgift"><img class="xmbox" src="${XM_A.box}" alt=""><button class="act" type="button" data-xmgo>🎁 打開禮物</button><p class="ahint">村長的聖誕禮物・12/1～12/25 村長會隨機出現送禮</p></div>`;
     return;
   }
@@ -15327,6 +15337,117 @@ function xmRender(){
     <p class="ahint">${st.k==="sleigh"?"獲得稱號「🎄 2026 聖誕收集家」，名片和拜訪頁都看得到。":`村長的聖誕禮物 ${xmCount()}/13`}・收藏冊在衣櫃「🎅 村長的禮物」</p></div>`;
   Sound.sfx(it.rar==="n"?"get":"achieve");
 }
+
+/* ---- 🎅 幫村長接禮物（聖誕小遊戲） ---- */
+const XG_PASS=10, XG_TRY=3, XG_SEC=40;
+const xgOn=()=>{ const d=xmNow(); return d.getMonth()===11; };            // 整個 12 月都可以玩
+const xgS=()=>{ const X=xmS(), d=dayKey(xmNow()); if(!X.g||X.g.d!==d) X.g={d,n:0,got:0}; return X.g; };
+const xgAllDone=()=>xmCount()>=XM_ITEMS.length;
+function xgCardHTML(){
+  if(!xgOn()) return "";
+  const g=xgS(), lock=restricted();
+  const st=lock?"觀光客可以試玩，但沒有禮物":xgAllDone()?"13 款都收齊了！現在玩可以拿 30 顆種子（每天 1 次）":g.got?"✅ 今天的禮物拿到了，明天再來！（還是可以繼續玩）":`今天接到 <b>${XG_PASS}</b> 分就送 1 款禮物・已玩 ${g.n}/${XG_TRY} 局（玩滿 ${XG_TRY} 局沒過也會送）`;
+  return `<section class="window pbox xgcard" id="xgCard"><h3>🎅 幫村長接禮物</h3>
+    <p class="dbody">村長的雪橇袋子破了一個洞，禮物一路掉下來！左右移動麻袋接住禮物（+1）和金色星星（+3），小心煤炭（會扣一顆愛心）。一局 ${XG_SEC} 秒。</p>
+    <div class="vsactrow"><button class="act" type="button" data-xgopen>開始玩</button><span class="ahint">${st}</span></div>
+    <p class="ahint">12 月每天都可以玩，跟村長隨機出現送禮是分開的，兩邊都可以拿。</p></section>`;
+}
+const xgGame=(()=>{
+  const W=300,H=380; let cv,cx,raf=0,last=0,run=false,score=0,hearts=3,t=0,spawn=0,items=[],px=W/2,tx=W/2,keys={},imgs={},sleighX=-80,ended=false,hold=0;
+  const sfx=n=>{ try{ Sound.sfx(n); }catch(e){} };
+  function img(u){ if(!imgs[u]){ const i=new Image(); i.src=u; imgs[u]=i; } return imgs[u]; }
+  function dlg(){
+    let d=$("#xgDlg");
+    if(!d){ document.body.insertAdjacentHTML("beforeend",`<dialog id="xgDlg" aria-labelledby="xgTitle"><div class="window dlg xgwrap"><div class="head"><div><p class="dept">村長的家・聖誕小遊戲</p><h3 id="xgTitle">🎅 幫村長接禮物</h3></div><button class="x" type="button" data-close aria-label="關閉">✕</button></div>
+        <div class="body"><div class="xghud"><span>分數 <b id="xgScore">0</b></span><span id="xgHearts">❤️❤️❤️</span><span>剩 <b id="xgTime">${XG_SEC}</b> 秒</span></div>
+        <div class="xgstage"><canvas id="xgCv" width="${W}" height="${H}" aria-label="接禮物遊戲畫面：用左右方向鍵或拖曳移動麻袋"></canvas><div class="xgov" id="xgOv"></div></div>
+        <div class="xgctl"><button class="act ghost" type="button" data-xgmove="-1" aria-label="往左">◀</button><button class="act ghost" type="button" data-xgmove="1" aria-label="往右">▶</button></div>
+        <p class="ahint">電腦：← → 方向鍵；手機：在畫面上左右拖曳，或按住 ◀ ▶。</p></div></div></dialog>`);
+      d=$("#xgDlg");
+      d.addEventListener("close",()=>{ stop(); if(xgGame.pending){ const st=xgGame.pending; xgGame.pending=null; setTimeout(()=>xmShow(st),200); } try{ const c=$("#xgCard"); if(c) c.outerHTML=xgCardHTML(); xmRefresh(); }catch(e){} });
+      d.addEventListener("click",e=>{ if(e.target.closest("[data-close]")){ d.close(); return; } if(e.target.closest("[data-xgstart]")) start(); });
+      const mv=d.querySelectorAll("[data-xgmove]");
+      mv.forEach(b=>{ const dir=+b.dataset.xgmove; const on=e=>{ e.preventDefault(); hold=dir; }, off=()=>{ if(hold===dir) hold=0; };
+        b.addEventListener("pointerdown",on); b.addEventListener("pointerup",off); b.addEventListener("pointerleave",off); b.addEventListener("pointercancel",off); });
+      cv=$("#xgCv"); cx=cv.getContext("2d"); cx.imageSmoothingEnabled=false;
+      const pos=e=>{ const r=cv.getBoundingClientRect(); tx=Math.max(24,Math.min(W-24,(e.clientX-r.left)/r.width*W)); };
+      cv.addEventListener("pointerdown",e=>{ pos(e); cv.setPointerCapture&&cv.setPointerCapture(e.pointerId); });
+      cv.addEventListener("pointermove",e=>{ if(e.buttons||e.pointerType==="touch") pos(e); });
+      d.addEventListener("keydown",e=>{ if(e.key==="ArrowLeft"||e.key==="ArrowRight"){ keys[e.key]=1; e.preventDefault(); } });
+      d.addEventListener("keyup",e=>{ delete keys[e.key]; });
+    }
+    return d;
+  }
+  function intro(){
+    const g=xgS(), ov=$("#xgOv");
+    ov.innerHTML=`<h4>準備好了嗎？</h4><p>接到 <b>${XG_PASS}</b> 分就能拿到村長的禮物</p><p class="ahint">🎁 +1　⭐ +3　🪨 煤炭扣愛心</p><button class="act" type="button" data-xgstart>開始！</button>`;
+    ov.hidden=false; draw();
+  }
+  function open(){ if(!xgOn()){ toast("聖誕小遊戲只在 12 月開放喔！"); return; } const d=dlg(); score=0; hearts=3; t=0; items=[]; hud(); if(!d.open) d.showModal(); intro(); }
+  function start(){ $("#xgOv").hidden=true; score=0; hearts=3; t=0; spawn=.6; items=[]; px=tx=W/2; sleighX=-80; ended=false; run=true; last=performance.now(); hud(); sfx("select"); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); cv.focus&&cv.focus(); }
+  function stop(){ run=false; cancelAnimationFrame(raf); keys={}; hold=0; }
+  function hud(){ const a=$("#xgScore"), h=$("#xgHearts"), tm=$("#xgTime"); if(a) a.textContent=score; if(h) h.textContent="❤️".repeat(Math.max(0,hearts))+"🤍".repeat(3-Math.max(0,hearts)); if(tm) tm.textContent=Math.max(0,Math.ceil(XG_SEC-t)); }
+  function loop(now){
+    if(!run) return;
+    const dt=Math.min(.05,(now-last)/1000); last=now; t+=dt;
+    const k=Math.min(1,t/XG_SEC), sp=95+105*k;                       // 越後面掉越快
+    const dir=(keys.ArrowLeft?-1:0)+(keys.ArrowRight?1:0)+hold;
+    if(dir){ tx=Math.max(24,Math.min(W-24,px+dir*260*dt*1.6)); }
+    px+=(tx-px)*Math.min(1,dt*14);
+    sleighX+=dt*90; if(sleighX>W+90) sleighX=-90;
+    spawn-=dt;
+    if(spawn<=0){ spawn=.85-.4*k+Math.random()*.25; const r=Math.random(), coal=.14+.08*k;
+      const kind=r<coal?"coal":r<coal+.1?"star":"gift"; items.push({x:20+Math.random()*(W-40),y:40,kind,v:sp*(.85+Math.random()*.3),c:Math.floor(Math.random()*4)}); }
+    for(const it of items){ it.y+=it.v*dt;
+      if(!it.done&&it.y>H-58&&it.y<H-22&&Math.abs(it.x-px)<30){ it.done=1;
+        if(it.kind==="coal"){ hearts--; sfx("error"); } else { score+=it.kind==="star"?3:1; sfx(it.kind==="star"?"achieve":"get"); }
+        hud(); } }
+    items=items.filter(it=>!it.done&&it.y<H+20);
+    draw(); hud();
+    if(hearts<=0||t>=XG_SEC){ finish(); return; }
+    raf=requestAnimationFrame(loop);
+  }
+  const GC=[["#E8453C","#FFD84A"],["#3F8F35","#FFFFFF"],["#4A9BE0","#FFD84A"],["#A78BFA","#FFFFFF"]];
+  function draw(){
+    if(!cx) return;
+    const g=cx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#1B2350"); g.addColorStop(1,"#3B4C8C"); cx.fillStyle=g; cx.fillRect(0,0,W,H);
+    cx.fillStyle="#fff"; for(let i=0;i<40;i++){ const x=(i*73+(t*12*(1+i%3)))%W, y=(i*41+t*(18+i%5*6))%H; cx.fillRect(Math.floor(x),Math.floor(y),2,2); }
+    cx.fillStyle="#EAF2FF"; cx.fillRect(0,H-16,W,16);
+    const sl=img(XM_A.sleigh[0]); if(sl.complete) cx.drawImage(sl,Math.floor(sleighX)-39,6,78,42);
+    for(const it of items){ const x=Math.floor(it.x), y=Math.floor(it.y);
+      if(it.kind==="gift"){ const [a,b]=GC[it.c]; cx.fillStyle="#2B2233"; cx.fillRect(x-10,y-10,20,20); cx.fillStyle=a; cx.fillRect(x-8,y-8,16,16); cx.fillStyle=b; cx.fillRect(x-2,y-8,4,16); cx.fillRect(x-8,y-2,16,4); cx.fillRect(x-6,y-13,4,4); cx.fillRect(x+2,y-13,4,4); }
+      else if(it.kind==="star"){ cx.fillStyle="#7A4E0E"; cx.fillRect(x-3,y-12,6,24); cx.fillRect(x-12,y-3,24,6); cx.fillStyle="#FFD84A"; cx.fillRect(x-2,y-10,4,20); cx.fillRect(x-10,y-2,20,4); cx.fillRect(x-5,y-5,10,10); cx.fillStyle="#FFF6CF"; cx.fillRect(x-2,y-4,3,3); }
+      else { cx.fillStyle="#111"; cx.fillRect(x-9,y-7,18,14); cx.fillRect(x-6,y-10,12,20); cx.fillStyle="#3A3A45"; cx.fillRect(x-5,y-6,5,4); } }
+    const sk=img(XM_A.sack), X=Math.floor(px);
+    if(sk.complete) cx.drawImage(sk,X-28,H-64,56,56); else { cx.fillStyle="#8A5A35"; cx.fillRect(X-26,H-56,52,44); }
+  }
+  function finish(){
+    stop(); ended=true; sfx(score>=XG_PASS?"levelup":"back");
+    const g=xgS(), lock=restricted(); let msg="", steps=null;
+    if(lock) msg="觀光客試玩，沒有禮物喔。";
+    else if(!xgOn()) msg="聖誕活動已經結束了。";
+    else if(g.got) msg="今天的禮物已經拿過了，明天再來！";
+    else{
+      g.n=(+g.n||0)+1;
+      const pass=score>=XG_PASS, mercy=!pass&&g.n>=XG_TRY;
+      if(pass||mercy){
+        g.got=1; steps=[];
+        const it=xmPick(dayKey(xmNow())+"|game");
+        if(it){ S.shopOwned=S.shopOwned||{}; S.shopOwned[it.id]=true; steps.push({k:"item",it,src:mercy?"mercy":"game"}); }
+        else{ const tt=tradeSeed(); seeds()[tt]=(seeds()[tt]||0)+30; steps.push({k:"seed",t:tt,n:30,src:"game"}); }
+        xmSleighCheck(steps);
+        msg=pass?"🎉 達標了！關掉這個視窗，村長會把禮物交給你。":"村長說：「看你這麼努力，禮物還是給你吧！」關掉視窗就能拿到。";
+        xgGame.pending=steps;
+      } else msg=`還差 ${XG_PASS-score} 分！今天還可以再試 ${XG_TRY-g.n} 局（玩滿 ${XG_TRY} 局沒過也會送）。`;
+      save(); queueSync(true); try{ pushFarm(true); }catch(e){}
+    }
+    const ov=$("#xgOv");
+    ov.innerHTML=`<h4>${score} 分${hearts<=0?"（愛心用完了）":""}</h4><p>${esc(msg)}</p><div class="vsactrow" style="justify-content:center">${xgGame.pending?`<button class="act" type="button" data-close>收下禮物</button>`:""}<button class="act ${xgGame.pending?"ghost":""}" type="button" data-xgstart>再玩一次</button></div>`;
+    ov.hidden=false;
+  }
+  return {open,pending:null};
+})();
+document.addEventListener("click",e=>{ if(e.target.closest("[data-xgopen]")){ if(touristBlock&&0){} xgGame.open(); } });
 function xmPanelHTML(){
   const n=xmCount(), lock=restricted();
   const card=it=>{ const own=xmOwn(it.id), R=KG_RAR[it.rar]||KG_RAR.n, use=own&&!lock?xmUseLabel(it.id):"";
@@ -15334,13 +15455,14 @@ function xmPanelHTML(){
     const on=use==="脫下"||use==="拿下"||use==="收起來"||use==="關掉下雪";
     return `<div class="xmcard ${R[1]}${on?" on":""}">${xmPreview(it.id)}<b>${esc(it.name)}</b><span class="ahint">${esc(XM_CAT_S[it.cat])}・${R[0]}</span>${use?`<button class="act${on?" ghost":""}" type="button" data-xmuse="${it.id}">${use}</button>`:""}</div>`; };
   return `<section class="window pbox xmpanel"><div class="abar"><h3>🎅 村長的禮物</h3><span class="ahint">收到 ${n}/13${xmOwn("d_xmsleigh")?"＋麋鹿雪橇":""}</span></div>
-    <p class="dbody">12/1～12/25，村長會穿著聖誕裝隨機出現送禮物，每次送 1 款還沒有的。13 款收齊會直接再送隱藏款「麋鹿雪橇」和稱號「🎄 2026 聖誕收集家」。</p>
+    <p class="dbody">12/1～12/25，村長會穿著聖誕裝隨機出現送禮物，每次送 1 款還沒有的。另外 12 月每天到「村長的家」玩「🎅 幫村長接禮物」，接到 ${XG_PASS} 分（或玩滿 ${XG_TRY} 局）也會再送 1 款。13 款收齊會直接再送隱藏款「麋鹿雪橇」和稱號「🎄 2026 聖誕收集家」。</p>
+    ${xgOn()?`<div class="vsactrow"><button class="act" type="button" data-xgopen>🎅 玩「幫村長接禮物」</button><span class="ahint">${xgS().got?"今天的遊戲禮物拿到了":"今天還可以用遊戲拿 1 款"}</span></div>`:""}
     ${lock?`<p class="ahint">🔒 正式加入、審核通過之後，村長才會送禮物。</p>`:""}
     <div class="xmgrid">${XM_ITEMS.concat([XM_SLEIGH]).map(card).join("")}</div>
     <p class="ahint">家具也可以在種子商店「🛋 擺設」換上；寵物配件在「🎀 寵物配件」。</p></section>`;
 }
 function xmRefresh(){ document.querySelectorAll(".xmpanel").forEach(p=>{ p.outerHTML=xmPanelHTML(); }); }
-function xmClosetTab(){ return xmOn()||xmCount()||xmOwn("d_xmsleigh")?[{id:"xm",label:"🎅 村長的禮物",badge:`${xmCount()}/13`,html:xmPanelHTML()}]:[]; }
+function xmClosetTab(){ return xmOn()||xgOn()||xmCount()||xmOwn("d_xmsleigh")?[{id:"xm",label:"🎅 村長的禮物",badge:`${xmCount()}/13`,html:xmPanelHTML()}]:[]; }
 document.addEventListener("click",e=>{ const b=e.target.closest(".xmpanel [data-xmuse]"); if(b) xmUse(b.dataset.xmuse); });
 setTimeout(()=>{ try{ xmCheck(); }catch(e){} },9000);      // 交誼廳讀不到時的備援
 function kgFigList(){                                       // 換到的公仔：星數高的、最近換的排前面 → [[z,星數],…]

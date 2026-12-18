@@ -3098,6 +3098,14 @@ footer.site p{margin:4px 0}
           <summary>舊版工作表（選用，只有沿用舊版設定時才需要）</summary>
           <div id="setupLegacy"></div>
         </details>
+        <details class="legacy" id="mirrorBox" open>
+          <summary>備援線路：公開用試算表（建議設定）</summary>
+          <p class="ahint">有些網路偶爾連不上「發布到網路」的下載網址（googleusercontent.com），網站讀不到時會自動改讀這份試算表（直接由 docs.google.com 讀取）。<br>
+          ① 另外建立一份<b>新的</b>試算表（不要用部門試算表本身，以免其他分頁被看到）。② 依下表建立分頁，分頁名稱要一模一樣，A1 貼上公式，第一次會要求「允許存取」，按允許。③「共用 → 一般存取權」改成「知道連結的人 → 檢視者」。④ 把這份試算表的網址貼到下面。</p>
+          <label for="setupMirror">公開用試算表網址</label>
+          <input id="setupMirror" class="ainput wide" data-mirror value="" placeholder="https://docs.google.com/spreadsheets/d/…/edit">
+          <div id="mirrorRows"></div>
+        </details>
       </section>
       <section class="window abox form">
         <h3>③ 常用連結（選填）</h3>
@@ -8266,17 +8274,34 @@ function parseCSV(text){
   if(cell!==""||row.length){ row.push(cell); rows.push(row); }
   return rows;
 }
-async function fetchSheet(k,force){
-  const u=sheetUrl(k); if(!u) return null;
-  const r=await fetch(u+"&t="+(force?Date.now():Math.floor(Date.now()/60000)),{cache:"no-store"});
-  if(!r.ok) throw new Error("HTTP "+r.status);
-  const text=await r.text();
-  if(/^\s*<(!doctype|html)/i.test(text)) throw new Error("讀到的不是 CSV，請確認發布格式選的是「逗號分隔值 (.csv)」");
-  const rows=parseCSV(text).filter(r=>r.some(c=>String(c).trim()));
-  const hint=SHEET_HEAD_HINT[k]||"";
-  const first=(rows[0]||[]).map(c=>String(c).trim());
-  const hasHead=first.some(c=>c===hint||c==="時間戳記"||c==="項目");
-  return hasHead?rows.slice(1):rows;   // 公式產生的工作表可能沒有標題列
+function mirrorId(){ const m=String(CONF.mirror||"").match(/\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/)||String(CONF.mirror||"").match(/^([A-Za-z0-9_-]{20,})$/); return m&&!/^e$/.test(m[1])?m[1]:""; }
+function mirrorUrl(k){ const id=mirrorId(); return id&&sheetUrl(k)?`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(k)}`:""; }
+let SHEET_ROUTE=(()=>{ try{ return sessionStorage.getItem("sino22-sheet-route")||""; }catch(e){ return ""; } })();
+async function fetchSheet(k,force,only){
+  const pub=sheetUrl(k); if(!pub) return null;
+  const mir=mirrorUrl(k);
+  let routes=only==="mirror"?(mir?["mirror"]:[]):only==="pub"||!mir?["pub"]:SHEET_ROUTE==="mirror"?["mirror","pub"]:["pub","mirror"];
+  if(!routes.length) throw new Error("還沒設定備援試算表");
+  let err=null;
+  for(let i=0;i<3;i++){                                     // 網路瞬斷自動再試：每輪兩條線路都試，最多 3 輪
+    if(i) await new Promise(ok=>setTimeout(ok,i*1500));
+    for(const rt of routes){
+      const base=rt==="mirror"?mir:pub, stamp=force||i?Date.now():Math.floor(Date.now()/60000);
+      let r;
+      try{ r=await fetch(base+"&t="+stamp,{cache:"no-store"}); }
+      catch(e){ err=new Error("連不上 Google 試算表（"+(e&&e.message||"網路中斷")+"）"); continue; }
+      if(!r.ok){ err=new Error(rt==="mirror"?`備援試算表讀取失敗（HTTP ${r.status}），請確認已設成「知道連結的人都能檢視」，且有「${k}」分頁`:"HTTP "+r.status); if(r.status>=500||rt==="mirror"||mir) continue; throw err; }
+      const text=await r.text();
+      if(/^\s*<(!doctype|html)/i.test(text)){ err=new Error(rt==="mirror"?"備援試算表沒有開放檢視：請設成「知道連結的人都能檢視」":"讀到的不是 CSV，請確認發布格式選的是「逗號分隔值 (.csv)」"); if(mir&&!only) continue; throw err; }
+      if(!only&&rt!==SHEET_ROUTE){ SHEET_ROUTE=rt; try{ sessionStorage.setItem("sino22-sheet-route",rt); }catch(e){} }
+      const rows=parseCSV(text).filter(r=>r.some(c=>String(c).trim()));
+      const hint=SHEET_HEAD_HINT[k]||"";
+      const first=(rows[0]||[]).map(c=>String(c).trim());
+      const hasHead=first.some(c=>c===hint||c==="時間戳記"||c==="項目");
+      return hasHead?rows.slice(1):rows;   // 公式產生的工作表可能沒有標題列
+    }
+  }
+  throw err||new Error("讀不到資料");
 }
 const TOURIST_NO_FORM=new Set(["lounge","consult","ivReply","save"]);   // 進度回報照送（組別「觀光客」，後台名冊另外列出）
 function sendForm(k,values){
@@ -17768,6 +17793,8 @@ function renderStatus(){
     const st=sheetState[k];
     const state=!u?`<span class="st st-off">未設定</span>`:!st?`<span class="st st-info">檢查中…</span>`:st.ok?`<span class="st st-ok">正常</span>`:`<span class="st st-warn">讀取失敗</span>`;
     let note=!u?"請到「設定小幫手」設定":!st?"":st.ok?`讀到 ${st.n} 列資料`:esc(st.err);
+    if(st&&st.mir) note+=st.mir.ok?`・備援線路正常（${st.mir.n} 列${st.ok&&st.mir.n!==st.n?"，列數不同，請確認公式來源分頁":""}）`:`・<b>備援線路讀取失敗</b>：${esc(st.mir.err)}`;
+    else if(st&&u&&!mirrorId()) note+="・沒有備援線路";
     if(k==="feed"&&st&&st.ok) note+=`・網站內容來源：${SOURCE.content==="feed"?"後台資料":SOURCE.content==="sheet"?"舊版工作表":"內建預設"}`;
     rows.push(`<tr><td>工作表</td><td>${def.label}${def.legacy?"（舊版）":""}</td><td>${state}</td><td style="white-space:normal">${note}</td><td></td></tr>`);
   });
@@ -17784,8 +17811,9 @@ async function checkSheets(){
   renderStatus();
   await Promise.all(Object.keys(SHEET_KEYS).map(async k=>{
     if(!sheetUrl(k)) return;
-    try{ const rows=await fetchSheet(k); sheetState[k]={ok:true,n:rows.length}; }
+    try{ const rows=await fetchSheet(k,true,"pub"); sheetState[k]={ok:true,n:rows.length}; }
     catch(e){ sheetState[k]={ok:false,err:(e&&e.message&&!/fetch/i.test(e.message))?e.message:"讀不到資料，請確認已發布到網路，且網址是 CSV 格式"}; }
+    if(mirrorId()){ try{ const rows=await fetchSheet(k,true,"mirror"); sheetState[k].mir={ok:true,n:rows.length}; }catch(e){ sheetState[k].mir={ok:false,err:e&&e.message||"讀不到"}; } }
     renderStatus();
   }));
   btn.disabled=false;
@@ -18266,6 +18294,7 @@ function renderSetup(){
   const sheetInput=(k,def)=>`<label for="sh-${k}">${def.label}${def.legacy?"":def.hint?def.hint:def.optional?(k==="saves"?"（選填：新人可以用帳號密碼跨電腦同步進度）":"（選填：讓村長在管理者專區看到新人的面談回覆）"):"（必要）"}</label>
     <input id="sh-${k}" class="ainput wide" data-sheet="${k}" value="${esc((CONF.sheets||{})[k]||"")}" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?gid=…&single=true&output=csv">`;
   $("#setupSheets").innerHTML=Object.entries(SHEET_KEYS).filter(([,d])=>!d.legacy).map(([k,d])=>sheetInput(k,d)).join("");
+  $("#setupMirror").value=String(CONF.mirror||"");
   $("#setupLegacy").innerHTML=`<p class="ahint">這些是舊版設定使用的工作表，網站會在「後台資料」沒有對應資料時才讀取。新的設定不需要填。</p>`+Object.entries(SHEET_KEYS).filter(([,d])=>d.legacy).map(([k,d])=>sheetInput(k,d)).join("");
   const L=CONF.links||{};
   $("#setupLinks").innerHTML=[["spreadsheet","部門試算表網址"],["signupForm","登錄紀錄表單（編輯頁）"],["progressForm","進度回報表單（編輯頁）"],["consultForm","技術諮詢表單（編輯頁）"],["ivReplyForm","面談回覆表單（編輯頁）"],["adminForm","後台更新表單（編輯頁）"]]
@@ -18288,7 +18317,7 @@ $("#viewAdmin").addEventListener("input",e=>{
     }
     buildConfig();
   }
-  if(t.dataset.sheet||t.dataset.link) buildConfig();
+  if(t.dataset.sheet||t.dataset.link||t.id==="setupMirror") buildConfig();
 });
 function buildConfig(){
   const out={forms:{},sheets:{},links:{}}, warn=[];
@@ -18306,6 +18335,12 @@ function buildConfig(){
     else if(!v&&!SHEET_KEYS[k].legacy&&!SHEET_KEYS[k].optional) warn.push(`${SHEET_KEYS[k].label}工作表還沒設定`);
   });
   document.querySelectorAll("[data-link]").forEach(i=>{ out.links[i.dataset.link]=String(i.value||"").trim(); });
+  { const mv=String(($("#setupMirror")||{}).value||"").trim(), mm=mv.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/);
+    out.mirror=mm&&mm[1]!=="e"?`https://docs.google.com/spreadsheets/d/${mm[1]}/edit`:"";
+    if(mv&&!out.mirror) warn.push("公開用試算表網址看起來不對（要貼試算表本身的網址，不是「發布到網路」的網址）");
+    const main=out.links.spreadsheet||"（部門試算表網址）", used=Object.keys(out.sheets).filter(k=>out.sheets[k]);
+    const mr=$("#mirrorRows");
+    if(mr) mr.innerHTML=used.length?`<div class="tscroll"><table class="atable mini"><thead><tr><th>分頁名稱</th><th>對應</th><th>A1 公式（把「來源分頁」換成部門試算表裡發布的那個分頁名稱）</th></tr></thead><tbody>${used.map(k=>`<tr><td><code>${k}</code></td><td>${esc(SHEET_KEYS[k].label)}</td><td><code>=ARRAYFORMULA(TO_TEXT(IMPORTRANGE("${esc(main)}","來源分頁!A:AZ")))</code></td></tr>`).join("")}</tbody></table></div>${out.links.spreadsheet?"":`<p class="ahint">在 ③ 填好「部門試算表網址」，公式會自動帶入。</p>`}`:`<p class="ahint">先在上面填好發布的 CSV 網址，這裡會列出要建立的分頁。</p>`; }
   $("#cfgWarn").textContent=warn.length?"提醒："+warn.join("；"):"";
   $("#cfgOut").value=`/* 園區及城鄉發展部｜新人冒險指南 — 連線設定
    這個檔案由「管理者專區 → 設定小幫手」產生（網址後加 #admin 進入）。

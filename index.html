@@ -18338,9 +18338,10 @@ function buildConfig(){
   { const mv=String(($("#setupMirror")||{}).value||"").trim(), mm=mv.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/);
     out.mirror=mm&&mm[1]!=="e"?`https://docs.google.com/spreadsheets/d/${mm[1]}/edit`:"";
     if(mv&&!out.mirror) warn.push("公開用試算表網址看起來不對（要貼試算表本身的網址，不是「發布到網路」的網址）");
-    const main=out.links.spreadsheet||"（部門試算表網址）", used=Object.keys(out.sheets).filter(k=>out.sheets[k]);
+    const mainM=String(out.links.spreadsheet||"").match(/\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/), main=mainM?`https://docs.google.com/spreadsheets/d/${mainM[1]}/edit`:"（部門試算表網址）", used=Object.keys(out.sheets).filter(k=>out.sheets[k]);
     const mr=$("#mirrorRows");
-    if(mr) mr.innerHTML=used.length?`<div class="tscroll"><table class="atable mini"><thead><tr><th>分頁名稱</th><th>對應</th><th>A1 公式（把「來源分頁」換成部門試算表裡發布的那個分頁名稱）</th></tr></thead><tbody>${used.map(k=>`<tr><td><code>${k}</code></td><td>${esc(SHEET_KEYS[k].label)}</td><td><code>=ARRAYFORMULA(TO_TEXT(IMPORTRANGE("${esc(main)}","來源分頁!A:AZ")))</code></td></tr>`).join("")}</tbody></table></div>${out.links.spreadsheet?"":`<p class="ahint">在 ③ 填好「部門試算表網址」，公式會自動帶入。</p>`}`:`<p class="ahint">先在上面填好發布的 CSV 網址，這裡會列出要建立的分頁。</p>`; }
+    if(mr) mr.innerHTML=used.length?`<div class="tscroll"><table class="atable mini"><thead><tr><th>分頁名稱</th><th>對應</th><th>A1 公式（來源是部門試算表裡同名的分頁；如果你的分頁名稱不同，改公式裡單引號中的名稱；出現「結果過大」表示資料超過 IMPORTRANGE 上限，該分頁可以不建）</th></tr></thead><tbody>${used.map(k=>{ const col=k==="saves"?"G":String.fromCharCode(64+Math.max(2,(SHEET_KEYS[k].headers||[]).length||26)), skip=k==="lounge"&&used.includes("loungeLite");
+      return `<tr><td><code>${k}</code></td><td>${esc(SHEET_KEYS[k].label)}${skip?"<br><span class=\"ahint\">不用建：資料量太大，已有「交誼廳精簡」</span>":""}</td><td>${skip?"—":`<code>=ARRAYFORMULA(TO_TEXT(IMPORTRANGE("${esc(main)}","'${esc(SHEET_KEYS[k].label)}'!A:${col}")))</code>`}</td></tr>`; }).join("")}</tbody></table></div>${out.links.spreadsheet?"":`<p class="ahint">在 ③ 填好「部門試算表網址」，公式會自動帶入。</p>`}`:`<p class="ahint">先在上面填好發布的 CSV 網址，這裡會列出要建立的分頁。</p>`; }
   $("#cfgWarn").textContent=warn.length?"提醒："+warn.join("；"):"";
   $("#cfgOut").value=`/* 園區及城鄉發展部｜新人冒險指南 — 連線設定
    這個檔案由「管理者專區 → 設定小幫手」產生（網址後加 #admin 進入）。
